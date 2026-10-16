@@ -12,4 +12,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session: {
         strategy: "jwt",
     },
+    callbacks: {
+        jwt({ token, account }) {
+            if (account) {
+                token.userId = `${account.provider}:${account.providerAccountId}`;
+            }
+
+            return token;
+        },
+        session({ session, token }) {
+            if (session.user && typeof token.userId === "string") {
+                session.user.id = token.userId;
+            }
+
+            return session;
+        },
+    },
 });
