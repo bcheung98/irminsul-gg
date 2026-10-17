@@ -1,6 +1,6 @@
 import "./globals.css";
 import Script from "next/script";
-
+import { SessionProvider } from "next-auth/react";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import MainLayout from "@/layouts/MainLayout";
@@ -20,9 +20,11 @@ export default function Layout({
             <body>
                 <InitColorSchemeScript attribute="class" defaultMode="dark" />
                 <AppRouterCacheProvider>
-                    <main>
-                        <MainLayout>{children}</MainLayout>
-                    </main>
+                    <SessionProvider>
+                        <main>
+                            <MainLayout>{children}</MainLayout>
+                        </main>
+                    </SessionProvider>
                 </AppRouterCacheProvider>
                 {/* Cloudflare Web Analytics */}
                 {process.env.NODE_ENV === "production" && (

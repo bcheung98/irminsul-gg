@@ -1,9 +1,12 @@
 import { useState, useRef } from "react";
+import { useSession } from "next-auth/react";
 
 // Component imports
 import NavButton from "@/components/NavButton";
 import SettingsList from "./SettingsList";
 import Text from "@/components/Text";
+import AccountMenu from "@/components/AccountMenu";
+import AccountDetails from "@/components/AccountMenu/AccountDetails";
 
 // MUI imports
 import { useTheme } from "@mui/material/styles";
@@ -11,7 +14,7 @@ import Popover from "@mui/material/Popover";
 import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
 import Divider from "@mui/material/Divider";
-import SettingsIcon from "@mui/icons-material/Settings";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 
 // Helper imports
 import {
@@ -21,6 +24,8 @@ import {
 } from "@/stores/useSettingsStore";
 
 export default function Settings() {
+    const { data: session, status } = useSession();
+
     const theme = useTheme();
 
     const settingsOnOpen = useRef<SettingsState | null>(null);
@@ -51,19 +56,16 @@ export default function Settings() {
         setAnchorEl(null);
     };
 
+    const isLoggedIn = status === "authenticated";
+
     return (
         <>
-            <NavButton
-                onClick={handleMenuOpen}
-                title="Settings"
-                sx={{
-                    p: 0.5,
-                    color: open
-                        ? theme.text.selected
-                        : theme.appbar.color.primary,
-                }}
-            >
-                <SettingsIcon />
+            <NavButton onClick={handleMenuOpen} title="My Account">
+                {session && isLoggedIn ? (
+                    <AccountDetails session={session} size="small" />
+                ) : (
+                    <AccountCircleIcon />
+                )}
             </NavButton>
             <Popover
                 anchorEl={anchorEl}
@@ -87,6 +89,10 @@ export default function Settings() {
                     }}
                 >
                     <Stack spacing={2} divider={<Divider />}>
+                        <AccountMenu
+                            session={session}
+                            isLoggedIn={isLoggedIn}
+                        />
                         <Stack spacing={2}>
                             <Text weight="highlight">Settings</Text>
                             <SettingsList />

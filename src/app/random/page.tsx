@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 // Helper imports
 import { getPathsByGame, getSitemapPaths } from "@/utils/sitemap";
 
-const EXCLUDED_RANDOM_PATHS = new Set(["/", "/privacy-policy", "/site-map"]);
+const EXCLUDED_RANDOM_PATHS = new Set([
+    "/",
+    "/privacy-policy",
+    "/site-map",
+    "/login",
+]);
 
 const WEIGHT_EXPONENT = 0.25;
 
