@@ -4,6 +4,7 @@ import {
     useSettingsStore,
     type SettingsState,
 } from "@/stores/useSettingsStore";
+import { runCrossTabSync } from "@/helpers/crossTabSync";
 
 interface PersistedSettings {
     state: Partial<SettingsState>;
@@ -38,7 +39,11 @@ export function useSettingsSync() {
                 if (shouldReload) {
                     window.location.reload();
                 } else {
-                    void useSettingsStore.persist.rehydrate();
+                    void runCrossTabSync(() =>
+                        useSettingsStore.persist.rehydrate(),
+                    ).catch((error) => {
+                        console.error("Failed to rehydrate settings:", error);
+                    });
                 }
             } catch (error) {
                 console.error("Failed to synchronize settings:", error);

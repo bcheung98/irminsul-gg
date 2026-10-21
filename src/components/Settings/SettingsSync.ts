@@ -1,9 +1,10 @@
 "use client";
 
-import { useSettingsSync } from "@/hooks";
+import { useCloudSettingsSync, useSettingsSync } from "@/hooks";
 
 export function SettingsSync() {
     useSettingsSync();
+    useCloudSettingsSync();
 
     return null;
 }
