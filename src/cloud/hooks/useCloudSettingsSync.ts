@@ -1,6 +1,6 @@
 "use client";
 
-import { useCloudSync } from "@/hooks/useCloudSync";
+import { useCloudSync } from "./useCloudSync";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import { getCloudSettings } from "@/helpers/_cloud/getCloudSettings";
 import { mergeCloudFields } from "@/helpers/_cloud/mergeCloudFields";

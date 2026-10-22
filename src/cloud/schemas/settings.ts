@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { THEME_IDS } from "@/data/theme";
-import { createCloudUpdateSchema } from "@/lib/cloud/createCloudUpdateSchema";
+import { createCloudUpdateSchema } from "@/cloud/createCloudUpdateSchema";
 
 const validThemeIds: ReadonlySet<number> = new Set(Object.values(THEME_IDS));
 
