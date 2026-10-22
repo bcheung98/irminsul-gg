@@ -8,7 +8,8 @@ import NavBar from "@/components/NavBar";
 import NavBarBottom from "@/components/NavBar/NavBarBottom";
 import NavBarMini from "@/components/NavBarMini";
 import NotificationPopupRoot from "@/components/Notifications/NotificationPopupRoot";
-import { SettingsSync } from "@/components/Settings/SettingsSync";
+import { LocalSettingsSync } from "@/components/Settings/SettingsSync";
+import { CloudSync } from "@/cloud/components/CloudSync";
 
 // MUI imports
 import Box from "@mui/material/Box";
@@ -47,7 +48,8 @@ export default function MainShell({
     return (
         <GameContext value={games[gameTag]}>
             <NotificationPopupRoot />
-            <SettingsSync />
+            <LocalSettingsSync />
+            <CloudSync />
             <NavBar />
             <Box sx={{ display: "flex" }}>
                 <Box sx={{ display: { xs: "flex", lg: "none" } }}>
