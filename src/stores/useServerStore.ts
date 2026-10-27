@@ -1,12 +1,14 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, PersistOptions } from "zustand/middleware";
 
+import { getCloudServers } from "@/cloud/getCloudServers";
 import { Game, GameData, Server } from "@/types";
 
 export type ServerState = GameData<Server>;
 
 export interface ServerActions {
     setServer: (game: Game, server: Server) => void;
+    setServers: (servers: ServerState) => void;
 }
 
 export type ServerStore = ServerState & ServerActions;
@@ -21,14 +23,22 @@ export const initialState: ServerState = {
     nte: "NA",
 };
 
-export const useServerStore = create(
-    persist<ServerStore>(
+const persistOptions: PersistOptions<ServerStore, ServerState> = {
+    name: "v2/server",
+    partialize: getCloudServers,
+};
+
+export const useServerStore = create<ServerStore>()(
+    persist(
         (set) => ({
             ...initialState,
-            setServer: function (game, server) {
-                return set(() => ({ [`${game}`]: server }));
+            setServer: (game, server) => {
+                set({ [game]: server });
+            },
+            setServers: (servers) => {
+                set(servers);
             },
         }),
-        { name: "v2/server" },
+        persistOptions,
     ),
 );
