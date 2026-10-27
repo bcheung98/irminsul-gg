@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import type { CloudDataResponse, UseCloudSyncProps } from "@/types/_cloud";
+import type { CloudDataResponse, UseCloudSyncProps } from "@/cloud/types";
 
 const DEFAULT_DEBOUNCE = 1000;
 const DEFAULT_RETRY = 5000;

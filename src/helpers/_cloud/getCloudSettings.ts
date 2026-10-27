@@ -1,5 +1,5 @@
 import type { SettingsState } from "@/stores/useSettingsStore";
-import type { CloudSettings } from "@/types/_cloud/settings";
+import type { CloudSettings } from "@/cloud/types/settings";
 
 export function getCloudSettings(state: SettingsState): CloudSettings {
     return {

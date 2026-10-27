@@ -5,7 +5,7 @@ import { useSettingsStore } from "@/stores/useSettingsStore";
 import { getCloudSettings } from "@/helpers/_cloud/getCloudSettings";
 import { mergeCloudFields } from "@/helpers/_cloud/mergeCloudFields";
 import { isCrossTabSyncing } from "@/helpers/crossTabSync";
-import type { CloudSettings } from "@/types/_cloud/settings";
+import type { CloudSettings } from "@/cloud/types/settings";
 
 function settingsEqual(a: CloudSettings, b: CloudSettings): boolean {
     return (

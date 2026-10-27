@@ -7,7 +7,7 @@ import type { z } from "zod";
 
 import { auth } from "@/auth";
 import { dynamodb, USER_DATA_TABLE } from "@/lib/dynamodb";
-import type { CloudDataResponse } from "@/types/_cloud";
+import type { CloudDataResponse } from "@/cloud/types";
 
 interface CloudRecord<T> {
     userId: string;
