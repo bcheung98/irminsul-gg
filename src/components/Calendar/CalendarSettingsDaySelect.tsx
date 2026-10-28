@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 
 // Component imports
 import SettingsItem from "@/components/Settings/SettingsItem";
@@ -8,7 +8,7 @@ import Text from "@/components/Text";
 
 // MUI imports
 import Box from "@mui/material/Box";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
 
 // Helper imports
 import { useCalendarStore } from "@/stores";
@@ -21,10 +21,7 @@ const CalendarSettingsDaySelect = memo(function () {
         (state) => state.setCalendarStartDay,
     );
 
-    const [selectedDay, setSelectedDay] = useState(firstDay);
-
     const handleChange = (event: SelectChangeEvent) => {
-        setSelectedDay(Number(event.target.value));
         setCalendarStartDay(Number(event.target.value));
     };
 
@@ -41,7 +38,7 @@ const CalendarSettingsDaySelect = memo(function () {
                 textVariant="subtitle1"
                 input={
                     <Select
-                        value={selectedDay.toString()}
+                        value={firstDay.toString()}
                         onChange={handleChange}
                         input={
                             <SelectInput

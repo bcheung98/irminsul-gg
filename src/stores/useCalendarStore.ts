@@ -1,15 +1,16 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, type PersistOptions } from "zustand/middleware";
 
+import { getCloudCalendar } from "@/cloud/getCloudCalendar";
 import type { Game, GameData } from "@/types";
 import type { CalendarView } from "@/types/calendar";
 
-interface CalendarSettings {
+export interface CalendarSettings {
     view: CalendarView;
     firstDay: number;
 }
 
-interface CalendarGameSettings {
+export interface CalendarGameSettings {
     enabled: boolean;
     fullDuration: boolean;
 }
@@ -24,6 +25,7 @@ export interface CalendarActions {
         key: keyof CalendarGameSettings,
         newValue: boolean,
     ) => void;
+    setCalendarSettings: (settings: CalendarState) => void;
 }
 
 export type CalendarStore = CalendarState & CalendarActions;
@@ -61,26 +63,30 @@ export const initialState: CalendarState = {
     },
 };
 
-export const useCalendarStore = create(
-    persist<CalendarStore>(
+const persistOptions: PersistOptions<CalendarStore, CalendarState> = {
+    name: "v2/calendar",
+    partialize: getCloudCalendar,
+};
+
+export const useCalendarStore = create<CalendarStore>()(
+    persist(
         (set) => ({
             ...initialState,
-            setCalendarStartDay: function (newValue) {
-                return set(() => ({
-                    firstDay: newValue,
+            setCalendarStartDay: (newValue) => {
+                set({ firstDay: newValue });
+            },
+            setCalendarView: (newValue) => {
+                set({ view: newValue });
+            },
+            setCalendarGameSettings: (game, key, newValue) => {
+                set((state) => ({
+                    [game]: { ...state[game], [key]: newValue },
                 }));
             },
-            setCalendarView: function (newValue) {
-                return set(() => ({
-                    view: newValue,
-                }));
-            },
-            setCalendarGameSettings: function (game, key, newValue) {
-                return set((state) => ({
-                    [`${game}`]: { ...state[game], [`${key}`]: newValue },
-                }));
+            setCalendarSettings: (settings) => {
+                set(settings);
             },
         }),
-        { name: "v2/calendar" },
+        persistOptions,
     ),
 );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -43,6 +43,18 @@ export default function Calendar(props: {
 
     const { view, firstDay } = settings;
     const initialView = view ?? (matches ? "dayGridMonth" : "listMonth");
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const api = calendarRef.current?.getApi();
+
+            if (api && api.view.type !== initialView) {
+                api.changeView(initialView);
+            }
+        }, 0);
+
+        return () => clearTimeout(timeout);
+    }, [initialView]);
 
     const enabledGames = gameNames.filter((game) => settings[game].enabled);
     const fullDurationGames = gameNames.filter(

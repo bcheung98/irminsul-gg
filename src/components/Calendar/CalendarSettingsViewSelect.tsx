@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 
 // Component imports
 import SettingsItem from "@/components/Settings/SettingsItem";
@@ -37,14 +37,11 @@ const CalendarSettingsViewSelect = memo(function ({
     const view = useCalendarStore((state) => state.view);
     const setCalendarView = useCalendarStore((state) => state.setCalendarView);
 
-    const [currentView, setCurrentView] = useState(view);
-
     const handleChange = (
         _: React.BaseSyntheticEvent,
         newValue: CalendarView | null,
     ) => {
         if (newValue) {
-            setCurrentView(newValue);
             setCalendarView(newValue);
             calendarApi()?.changeView(newValue);
         }
@@ -59,7 +56,7 @@ const CalendarSettingsViewSelect = memo(function ({
                 input={
                     <ToggleButtons
                         buttons={buttons}
-                        value={currentView}
+                        value={view}
                         exclusive
                         onChange={handleChange}
                         padding="4px"
