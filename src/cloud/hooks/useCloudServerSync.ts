@@ -2,10 +2,8 @@
 
 import { useCloudSync } from "@/cloud/hooks/useCloudSync";
 import { getCloudServers, SERVER_KEYS } from "@/cloud/getCloudServers";
-
+import { mergeCloudFields } from "@/cloud";
 import { useServerStore } from "@/stores/useServerStore";
-import { mergeCloudFields } from "@/helpers/_cloud/mergeCloudFields";
-
 import type { CloudServers } from "@/cloud/types/servers";
 
 /** Synchronizes game server preferences with the cloud. */
