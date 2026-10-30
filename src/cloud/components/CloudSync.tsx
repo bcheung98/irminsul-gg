@@ -1,12 +1,16 @@
 "use client";
 
 import { StoreSync } from "./StoreSync";
-import { useSettingsStore } from "@/stores/useSettingsStore";
-import { useServerStore } from "@/stores/useServerStore";
+import {
+    useSettingsStore,
+    useServerStore,
+    useCalendarStore,
+    useSiteSearchStore,
+} from "@/stores";
 import { useCloudSettingsSync } from "@/cloud/hooks/useCloudSettingsSync";
 import { useCloudServerSync } from "@/cloud/hooks/useCloudServerSync";
-import { useCalendarStore } from "@/stores/useCalendarStore";
 import { useCloudCalendarSync } from "@/cloud/hooks/useCloudCalendarSync";
+import { useCloudSearchSync } from "@/cloud/hooks/useCloudSearchSync";
 
 function SettingsSync() {
     useCloudSettingsSync();
@@ -20,6 +24,11 @@ function ServerSync() {
 
 function CalendarSync() {
     useCloudCalendarSync();
+    return null;
+}
+
+function SearchSync() {
+    useCloudSearchSync();
     return null;
 }
 
@@ -37,6 +46,10 @@ export function CloudSync() {
 
             <StoreSync store={useCalendarStore}>
                 <CalendarSync />
+            </StoreSync>
+
+            <StoreSync store={useSiteSearchStore}>
+                <SearchSync />
             </StoreSync>
         </>
     );

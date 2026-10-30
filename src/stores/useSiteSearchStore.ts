@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, type PersistOptions } from "zustand/middleware";
 
-import { SearchResult } from "@/components/SiteSearch";
+import type { SearchResult } from "@/components/SiteSearch";
 
 export interface SiteSearchState {
     pinned: SearchResult[];
@@ -13,6 +13,7 @@ export interface SiteSearchActions {
     removePinnedSearch: (item: SearchResult) => void;
     addRecentSearch: (item: SearchResult) => void;
     removeRecentSearch: (item?: SearchResult) => void;
+    setPinnedSearches: (pinned: SearchResult[]) => void;
 }
 
 export type SiteSearchStore = SiteSearchState & SiteSearchActions;
@@ -22,8 +23,16 @@ export const initialState: SiteSearchState = {
     recent: [],
 };
 
-export const useSiteSearchStore = create(
-    persist<SiteSearchStore>(
+const persistOptions: PersistOptions<SiteSearchStore, SiteSearchState> = {
+    name: "v2/search",
+    partialize: (state) => ({
+        pinned: state.pinned,
+        recent: state.recent,
+    }),
+};
+
+export const useSiteSearchStore = create<SiteSearchStore>()(
+    persist(
         (set) => ({
             ...initialState,
             addPinnedSearch: function (item) {
@@ -32,7 +41,7 @@ export const useSiteSearchStore = create(
                     pinned.unshift(item);
                     const recent = [...state.recent];
                     const index = recent.findIndex(
-                        (data) => data.name === item.name
+                        (data) => data.name === item.name,
                     );
                     recent.splice(index, 1);
                     return { pinned, recent };
@@ -42,7 +51,7 @@ export const useSiteSearchStore = create(
                 return set((state) => {
                     const pinned = [...state.pinned];
                     const index = pinned.findIndex(
-                        (data) => data.url === item.url
+                        (data) => data.url === item.url,
                     );
                     pinned.splice(index, 1);
                     return {
@@ -58,7 +67,7 @@ export const useSiteSearchStore = create(
                     if (!pinned.includes(item)) {
                         if (recent.includes(item)) {
                             const index = recent.findIndex(
-                                (data) => data.name === item.name
+                                (data) => data.name === item.name,
                             );
                             recent.splice(index, 1);
                         }
@@ -79,7 +88,7 @@ export const useSiteSearchStore = create(
                     if (item) {
                         recent = [...state.recent];
                         const index = recent.findIndex(
-                            (data) => data.url === item.url
+                            (data) => data.url === item.url,
                         );
                         recent.splice(index, 1);
                     }
@@ -89,7 +98,18 @@ export const useSiteSearchStore = create(
                     };
                 });
             },
+            setPinnedSearches: (pinned) =>
+                set((state) => {
+                    const pinnedUrls = new Set(pinned.map((item) => item.url));
+
+                    return {
+                        pinned,
+                        recent: state.recent.filter(
+                            (item) => !pinnedUrls.has(item.url),
+                        ),
+                    };
+                }),
         }),
-        { name: "v2/search" }
-    )
+        persistOptions,
+    ),
 );
