@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 // Component imports
@@ -50,14 +51,23 @@ function PlannerSync({ game }: { game: GameNoUma }) {
 
     const isPlannerPage = pathname === `/${game}/planner`;
 
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (
+            isPlannerPage &&
+            status === "awaiting-choice" &&
+            conflict !== null
+        ) {
+            setOpen(true);
+        }
+    }, [game, status, conflict]);
+
     return (
         <PlannerSyncDialog
             game={game}
-            open={
-                isPlannerPage &&
-                status === "awaiting-choice" &&
-                conflict !== null
-            }
+            open={open}
+            setOpen={setOpen}
             conflict={conflict}
             onResolve={resolve}
             onClose={pause}
