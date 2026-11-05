@@ -9,8 +9,9 @@ import type {
     PlannerTeam,
     SetItemValuesProps,
 } from "@/types/planner";
+import { CloudPlanner } from "@/cloud/types/planner";
 
-interface PlannerState {
+export interface PlannerState {
     totalCost: Record<number, Record<string, CostValue>>;
     items: PlannerItemData[];
     hidden: number[];
@@ -19,7 +20,7 @@ interface PlannerState {
     activeTeamId: string | null;
 }
 
-interface PlannerActions {
+export interface PlannerActions {
     setItems: (items: PlannerItemData[]) => void;
     addItem: (item: PlannerItemData) => void;
     deleteItem: (id: number) => void;
@@ -33,6 +34,7 @@ interface PlannerActions {
     setActiveTeam: (id: string | null) => void;
     setTeamItem: (itemID: number, teamID: string, included: boolean) => void;
     setTeamItemOrder: (teamID: string, itemIDs: number[]) => void;
+    setCloudPlanner: (data: CloudPlanner) => void;
 }
 
 export type PlannerSlice = PlannerState & PlannerActions;

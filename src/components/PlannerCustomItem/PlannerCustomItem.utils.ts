@@ -39,11 +39,22 @@ export function createCustomItem(
 }
 
 export function createCustomItemId(items: PlannerItemData[]) {
-    const ids = items
-        .map((item) => item.id)
-        .filter((id) => id >= CUSTOM_ITEM_ID_START);
+    const ids = new Set(items.map((item) => item.id));
 
-    return ids.length ? Math.max(...ids) + 1 : CUSTOM_ITEM_ID_START;
+    let id: number;
+
+    do {
+        const bytes = new Uint32Array(2);
+        crypto.getRandomValues(bytes);
+
+        const random = (bytes[0] & 0x1fffff) * 0x100000000 + bytes[1];
+
+        id =
+            CUSTOM_ITEM_ID_START +
+            (random % (Number.MAX_SAFE_INTEGER - CUSTOM_ITEM_ID_START + 1));
+    } while (ids.has(id));
+
+    return id;
 }
 
 export function createCustomItemName(items: PlannerItemData[], label: string) {
@@ -64,7 +75,9 @@ export function createCustomItemName(items: PlannerItemData[], label: string) {
     return `${name} (${index})`;
 }
 
-export function getPlannerCustomMaterials(items: PlannerItemData[]): CustomMaterials {
+export function getPlannerCustomMaterials(
+    items: PlannerItemData[],
+): CustomMaterials {
     return items.reduce<CustomMaterials>((materials, item) => {
         Object.assign(materials, item.customMaterials);
         return materials;

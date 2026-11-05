@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand";
 
+import { calculatePlannerTotalCosts } from "@/components/PlannerTotalCost/PlannerTotalCost.utils";
 import type { GameNoUma } from "@/types";
 import {
     getCompletedMaterialKey,
@@ -367,6 +368,24 @@ export function createPlannerSlice<G extends GameNoUma>(
                                 ? { ...team, itemIDs: [...itemIDs] }
                                 : team,
                         ),
+                    });
+                });
+            },
+
+            setCloudPlanner(data) {
+                const totalCost = calculatePlannerTotalCosts(game, data.items);
+
+                set((state) => {
+                    const activeTeamId = read(state, "activeTeamId");
+
+                    return patch({
+                        ...data,
+                        totalCost,
+                        activeTeamId:
+                            activeTeamId === null ||
+                            data.teams.some((team) => team.id === activeTeamId)
+                                ? activeTeamId
+                                : null,
                     });
                 });
             },

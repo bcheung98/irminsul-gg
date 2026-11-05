@@ -29,7 +29,7 @@ export default function PlannerMaterials() {
 
     useEffect(() => {
         updateTotalCosts(item.id, materialCosts);
-    }, [JSON.stringify(item.values)]);
+    }, [item.id, materialCosts, updateTotalCosts]);
 
     return (
         <MaterialGrid
