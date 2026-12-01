@@ -34,7 +34,7 @@ export const scenarios: UmaScenario[] = [
         name: "Grandmasters Legacies Immortal",
         displayName: "Grand Masters: To Our Descendants",
         nameJP: "Grandmasters Legacies Immortal",
-        global: false,
+        global: true,
     },
     {
         id: 6,
