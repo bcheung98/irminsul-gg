@@ -15,8 +15,7 @@ import {
 } from "@/components/VirtualizedAutocomplete";
 
 // MUI imports
-import { styled } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { useTheme, styled } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import Autocomplete from "@mui/material/Autocomplete";
@@ -56,33 +55,32 @@ export default function FilterAdvanced({
                 selected={selected}
                 values={values}
                 handleChange={handleChange}
-                quantized={quantized}
             />
             <Text variant="body2" sx={{ px: 1, fontStyle: "italic" }}>
                 {description}
             </Text>
-            {quantized && (
-                <FilterAdvancedQuantity
-                    tag={tag}
-                    values={values}
-                    selected={selected}
-                    maxValues={maxValues}
-                    handleChange={handleChange}
-                />
-            )}
+            <FilterAdvancedValue
+                tag={tag}
+                values={values}
+                selected={selected}
+                maxValues={maxValues}
+                handleChange={handleChange}
+                quantized={quantized}
+            />
         </Stack>
     );
 }
 
-function FilterAdvancedQuantity({
+function FilterAdvancedValue({
     tag,
     values,
     selected,
     maxValues = {},
     handleChange,
+    quantized,
 }: Pick<
     FilterAdvancedProps,
-    "tag" | "values" | "selected" | "maxValues" | "handleChange"
+    "tag" | "values" | "selected" | "maxValues" | "handleChange" | "quantized"
 >) {
     const handleDelete = (option: FilterButtons) => {
         handleChange(
@@ -114,7 +112,7 @@ function FilterAdvancedQuantity({
         const quantities = maxValues[option.value] ?? [];
 
         return (
-            <FilterAdvancedQuantityRow
+            <FilterAdvancedValueRow
                 key={option.value}
                 tag={tag}
                 value={option}
@@ -123,6 +121,7 @@ function FilterAdvancedQuantity({
                 quantities={quantities}
                 handleDelete={handleDelete}
                 setValueQuantity={setValueQuantity}
+                quantized={quantized}
             />
         );
     });
@@ -148,7 +147,7 @@ const comparatorOptions: ComparatorOptions[] = [
     { value: "<=", label: "<=" },
 ];
 
-interface FilterAdvancedQuantityRowProps {
+interface FilterAdvancedValueRowProps {
     tag: string;
     value: FilterButtons;
     compare: Comparator;
@@ -156,9 +155,10 @@ interface FilterAdvancedQuantityRowProps {
     quantities: number[];
     handleDelete: (value: FilterButtons) => void;
     setValueQuantity: SetValueQuantity;
+    quantized: boolean;
 }
 
-function FilterAdvancedQuantityRow({
+function FilterAdvancedValueRow({
     tag,
     value,
     compare,
@@ -166,7 +166,8 @@ function FilterAdvancedQuantityRow({
     quantities,
     handleDelete,
     setValueQuantity,
-}: FilterAdvancedQuantityRowProps) {
+    quantized,
+}: FilterAdvancedValueRowProps) {
     const theme = useTheme();
 
     const handleComparatorChange = (event: SelectChangeEvent<Comparator>) => {
@@ -178,54 +179,68 @@ function FilterAdvancedQuantityRow({
     };
 
     return (
-        <FlexBox spacing={1}>
-            <FlexBox spacing={0.5}>
+        <FlexBox
+            spacing={quantized ? 0.5 : 2}
+            sx={{
+                backgroundColor: theme.background(0),
+                width: "max-content",
+                borderRadius: "64px",
+                px: 2,
+                py: 0.5,
+            }}
+        >
+            <FlexBox spacing={1}>
                 <TextLabel
                     title={value.label}
                     titleProps={{
-                        variant: "subtitle1",
+                        variant: "subtitle2",
                     }}
                     icon={value.icon}
                     iconProps={{ size: 24 }}
+                    spacing={1}
                 />
-                <Select
-                    value={compare}
-                    onChange={handleComparatorChange}
-                    input={<SelectInput />}
-                    MenuProps={{
-                        disableScrollLock: true,
-                    }}
-                    sx={{ minWidth: "24px", p: 0 }}
-                >
-                    {comparatorOptions.map(({ value, label }) => (
-                        <MenuItem key={value} value={value}>
-                            <Text variant="subtitle2">{label}</Text>
-                        </MenuItem>
-                    ))}
-                </Select>
-                {compare !== "__" && (
-                    <Select
-                        value={quantity}
-                        onChange={handleQuantityChange}
-                        input={<SelectInput />}
-                        MenuProps={{
-                            disableScrollLock: true,
-                        }}
-                        sx={{ minWidth: "24px", p: 0 }}
-                    >
-                        {quantities.map((n) => (
-                            <MenuItem key={n} value={n}>
-                                <Text variant="subtitle2">
-                                    {tag === "supportEffect"
-                                        ? formatSupportEffectValue(
-                                              value.value.toString(),
-                                              n,
-                                          )
-                                        : n}
-                                </Text>
-                            </MenuItem>
-                        ))}
-                    </Select>
+                {quantized && (
+                    <FlexBox spacing={0.5}>
+                        <Select
+                            value={compare}
+                            onChange={handleComparatorChange}
+                            input={<SelectInput />}
+                            MenuProps={{
+                                disableScrollLock: true,
+                            }}
+                            sx={{ minWidth: "24px", p: 0 }}
+                        >
+                            {comparatorOptions.map(({ value, label }) => (
+                                <MenuItem key={value} value={value}>
+                                    <Text variant="subtitle2">{label}</Text>
+                                </MenuItem>
+                            ))}
+                        </Select>
+                        {compare !== "__" && (
+                            <Select
+                                value={quantity}
+                                onChange={handleQuantityChange}
+                                input={<SelectInput />}
+                                MenuProps={{
+                                    disableScrollLock: true,
+                                }}
+                                sx={{ minWidth: "24px", p: 0 }}
+                            >
+                                {quantities.map((n) => (
+                                    <MenuItem key={n} value={n}>
+                                        <Text variant="subtitle2">
+                                            {tag === "supportEffect"
+                                                ? formatSupportEffectValue(
+                                                      value.value.toString(),
+                                                      n,
+                                                  )
+                                                : n}
+                                        </Text>
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        )}
+                    </FlexBox>
                 )}
             </FlexBox>
             <CloseButton
@@ -234,6 +249,7 @@ function FilterAdvancedQuantityRow({
                 tooltip="Remove"
                 textColor={theme.drawer.color.primary}
                 hoverColor={theme.palette.error.dark}
+                padding={0}
             />
         </FlexBox>
     );
@@ -250,8 +266,9 @@ function FilterAdvancedSelector({
     selected,
     values,
     handleChange,
-    quantized,
-}: Omit<FilterAdvancedProps, "tag" | "maxValues">) {
+}: Omit<FilterAdvancedProps, "tag" | "maxValues" | "quantized">) {
+    const theme = useTheme();
+
     const { listRef, handleItemsBuilt, handleHighlightChange } =
         useVirtualizedAutocomplete<FilterButtons>();
 
@@ -310,13 +327,13 @@ function FilterAdvancedSelector({
                     onItemsBuilt: handleItemsBuilt,
                 } as any,
             }}
-            renderValue={quantized ? () => null : undefined}
-            sx={(theme) => ({
+            renderValue={() => null}
+            sx={{
                 "& .MuiAutocomplete-inputRoot": {
                     borderRadius: theme.contentBox.border.radius,
                     p: 0,
                 },
-            })}
+            }}
         />
     );
 }
@@ -353,9 +370,7 @@ function OptionRow({
         >
             <TextLabel
                 title={option.label}
-                titleProps={{
-                    variant: "subtitle1",
-                }}
+                titleProps={{ variant: "subtitle2" }}
                 icon={option.icon}
                 iconProps={{ size: 24 }}
             />

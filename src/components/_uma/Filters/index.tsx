@@ -96,10 +96,10 @@ export function umaFilters({ key }: FilterGroupsProps): FilterGroups {
             name: "Support Effects",
             tag: "supportEffect",
             description: "Selected values apply to max level cards",
-            buttons: createFilterButtons({
-                items: supportEffectNames,
-                getLabel: (effect: string) => effect,
-            }),
+            buttons: supportEffectNames.map((effect) => ({
+                value: effect,
+                label: effect,
+            })),
             variant: "quantizedList",
             maxValues: supportEffectValues,
         },
