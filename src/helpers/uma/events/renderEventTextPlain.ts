@@ -768,7 +768,7 @@ const eventConditionFormatters = {
         const name = getEventName(eventNames, eventName, server);
         const prefix = `In the 「${name}」training event`;
 
-        if (eventOutcome != null && eventOption != null) {
+        if (eventOutcome != null && eventOption) {
             return `${prefix}, get the ${eventOutcomes[eventOutcome]} outcome after selecting choice #${eventOption}`;
         }
 

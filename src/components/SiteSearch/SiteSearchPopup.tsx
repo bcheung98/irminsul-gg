@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
 
 // Component imports
 import SearchDialog, { SearchLoader } from "@/components/SearchDialog";
@@ -44,6 +45,8 @@ export default function SiteSearchPopup({
         (state) => state.hideUnreleasedContent,
     );
 
+    const pathname = usePathname();
+
     // Uma specific
     const server = useServerStore().uma;
     const hideUmaJPContent = gameTag === "uma" && server === "NA";
@@ -86,10 +89,18 @@ export default function SiteSearchPopup({
                 game: currentGame,
                 gameFilter,
                 hideUmaJPContent,
+                pathname,
             });
             setData(items);
         });
-    }, [open, gameTag, gameFilter, hideUnreleasedContent, hideUmaJPContent]);
+    }, [
+        open,
+        gameTag,
+        gameFilter,
+        hideUnreleasedContent,
+        hideUmaJPContent,
+        pathname,
+    ]);
 
     const {
         searchValue,

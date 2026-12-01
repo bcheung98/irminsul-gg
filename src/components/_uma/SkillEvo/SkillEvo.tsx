@@ -14,11 +14,12 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { urls } from "@/api";
 import { formatHref } from "@/utils";
 import { useServerStore } from "@/stores";
+import { useUmaContext } from "@/context";
 
 // Type imports
 import type { Server } from "@/types";
 import type { UmaCharacter } from "@/types/uma";
-import type { UmaSkillEvolution } from "@/types/uma/skill";
+import type { UmaSkill, UmaSkillEvolution } from "@/types/uma/skill";
 
 export default function SkillEvo({
     evolutions,
@@ -32,18 +33,21 @@ export default function SkillEvo({
         (url: string) => fetch(url).then((r) => r.json()),
     ).data;
 
-    const store = useServerStore();
-    const server = store["uma"];
+    const server = useServerStore((state) => state.uma);
+
+    const { skills } = useUmaContext();
 
     if (!evolutions || evolutions.length === 0) return <></>;
 
     if (!characters) return <LinearProgress color="info" />;
 
+    const evoSkills = getEvoSkillData(evolutions, skills, server);
+
     return (
         <Stack spacing={1}>
             <Text weight="highlight">Evolutions:</Text>
             <Stack spacing={2}>
-                {evolutions.map((evo, index) => (
+                {evoSkills.map((evo, index) => (
                     <Box key={index}>
                         {evo.cardID && (
                             <ItemImage
@@ -102,4 +106,25 @@ function ItemImage({
             </Stack>
         </Stack>
     );
+}
+
+function getEvoSkillData(
+    evolutions: UmaSkillEvolution[],
+    skills: UmaSkill[],
+    server: Server,
+) {
+    if (server === "Asia") return evolutions;
+
+    return evolutions.map((evo) => {
+        return {
+            ...evo,
+            evos: evo.evos
+                .map((skillID) => skills.find((skill) => skill.id === skillID))
+                .map((skill) => {
+                    if (!skill) return false;
+                    return skill.global && skill.id;
+                })
+                .filter(Boolean) as number[],
+        };
+    });
 }
