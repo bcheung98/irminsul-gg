@@ -35,7 +35,8 @@ export default function SkillEvo({
     const store = useServerStore();
     const server = store["uma"];
 
-    if (!evolutions || evolutions.length === 0 || server === "NA") return <></>;
+    if (!evolutions || evolutions.length === 0) return <></>;
+
     if (!characters) return <LinearProgress color="info" />;
 
     return (
@@ -74,6 +75,7 @@ function ItemImage({
     handleClick?: (arg: any) => void;
 }) {
     const character = characters.find((char) => char.id === charID);
+
     if (!character) return <></>;
 
     const { name, outfit, url, release } = character;

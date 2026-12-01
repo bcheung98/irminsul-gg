@@ -9,6 +9,7 @@ export interface Banner {
     startJP?: string;
     endJP?: string;
     rateUps: (string | number)[];
+    rateUpsJP?: (string | number)[];
 }
 
 export interface BannerOption extends BaseData {

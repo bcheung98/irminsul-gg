@@ -24,11 +24,9 @@ export default function CharacterSkills({
 }: {
     skills: UmaCharacterSkills;
 }) {
-    const server = useStore(useServerStore, (state) => state.uma);
-
     const shouldShowSkill = (key: UmaSkillKey) => {
         if (skills[key]?.length === 0) return false;
-        if (key === "evo") return server === "Asia";
+
         return true;
     };
 
@@ -46,22 +44,10 @@ export default function CharacterSkills({
                                         : { xs: 12, sm: 6, md: 4 }
                                 }
                             >
-                                <Stack spacing={1}>
-                                    <Text weight="highlight">
-                                        {`${formatTitle(key)} Skills`}
-                                        {server === "NA" &&
-                                            key === "evo" &&
-                                            " (JP server only)"}
-                                    </Text>
-                                    {key !== "evo" ? (
-                                        <Skill
-                                            skillKey={key as UmaSkillKey}
-                                            skills={skills}
-                                        />
-                                    ) : (
-                                        <EvoSkill skills={skills} />
-                                    )}
-                                </Stack>
+                                <SkillContent
+                                    skillKey={key as UmaSkillKey}
+                                    skills={skills}
+                                />
                             </Grid>
                         ),
                 )}
@@ -72,6 +58,42 @@ export default function CharacterSkills({
 
 function formatTitle(key: string) {
     return key === "evo" ? "Evolved" : toTitleCase(key);
+}
+
+function SkillContent({
+    skillKey,
+    skills,
+}: {
+    skillKey: UmaSkillKey;
+    skills: number[] | UmaCharacterEvoSkill[];
+}) {
+    const server = useStore(useServerStore, (state) => state.uma);
+    const getEvoSkills = (evos: UmaCharacterEvoSkill[]) => {
+        if (server === "Asia") return evos;
+
+        return evos.filter((skill) => skill.global);
+    };
+
+    const skillList =
+        skillKey === "evo"
+            ? getEvoSkills(skills as UmaCharacterEvoSkill[])
+            : skills;
+
+    return (
+        <Stack spacing={1}>
+            {skillList.length > 0 && (
+                <Text weight="highlight">{`${formatTitle(skillKey)} Skills`}</Text>
+            )}
+            {skillKey !== "evo" ? (
+                <Skill
+                    skillKey={skillKey as UmaSkillKey}
+                    skills={skillList as number[]}
+                />
+            ) : (
+                <EvoSkill skills={skillList as UmaCharacterEvoSkill[]} />
+            )}
+        </Stack>
+    );
 }
 
 function Skill({

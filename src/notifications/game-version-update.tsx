@@ -198,13 +198,46 @@ function VersionUpdateCategory({
     items: VersionItemData[];
     onDismiss?: () => void;
 }) {
+    if (!items.length) return null;
+
+    return (
+        <Stack spacing={1}>
+            <TextLabel
+                title={categories[`${game}/${category}`]}
+                titleProps={{ variant: "subtitle1" }}
+            />
+            <Grid container spacing={2}>
+                {items.map((item) => (
+                    <Grid key={item.id} size={{ xs: 12, sm: 6 }}>
+                        <VersionUpdateItem
+                            game={game}
+                            category={category}
+                            item={item}
+                            onDismiss={onDismiss}
+                        />
+                    </Grid>
+                ))}
+            </Grid>
+        </Stack>
+    );
+}
+
+function VersionUpdateItem({
+    game,
+    category,
+    item,
+    onDismiss,
+}: {
+    game: Game;
+    category: VersionCategory;
+    item: VersionItemData;
+    onDismiss?: () => void;
+}) {
     const theme = useTheme();
 
     const gender = useSettingsStore((state) => state.gender);
 
-    if (!items.length) return null;
-
-    const resolvedImageURL = (item: VersionItemData) => {
+    const imageURL = (() => {
         if (category === "equipment") {
             return categoryImgURLs[`${game}/equipment`](
                 game === "endfield" ? item.stringId : item.id,
@@ -222,45 +255,35 @@ function VersionUpdateCategory({
             }
             return url;
         }
-    };
+    })();
 
-    return (
-        <Stack spacing={1}>
-            <TextLabel
-                title={categories[`${game}/${category}`]}
-                titleProps={{ variant: "subtitle1" }}
-            />
-            <Grid container spacing={2}>
-                {items.map((item) => (
-                    <Grid key={item.id} size={{ xs: 12, sm: 6 }}>
-                        <ButtonBase
-                            onClick={onDismiss}
-                            disableRipple
-                            disableTouchRipple
-                        >
-                            <TextLabel
-                                icon={resolvedImageURL(item)}
-                                iconProps={{
-                                    size: 28,
-                                    styles: {
-                                        outline: `1px solid ${getRarityColors(game, item.rarity)}`,
-                                        backgroundColor: theme.background(2),
-                                    },
-                                }}
-                                title={item.displayName}
-                                titleProps={{
-                                    variant: "body2",
-                                }}
-                                href={
-                                    item.url
-                                        ? `/${categoryURLs[`${game}/${category}`]}/${formatHref(item.url)}`
-                                        : ""
-                                }
-                            />
-                        </ButtonBase>
-                    </Grid>
-                ))}
-            </Grid>
-        </Stack>
+    const href = item.url
+        ? `/${categoryURLs[`${game}/${category}`]}/${formatHref(item.url)}`
+        : "";
+
+    const label = (
+        <TextLabel
+            icon={imageURL}
+            iconProps={{
+                size: 28,
+                styles: {
+                    outline: `1px solid ${getRarityColors(game, item.rarity)}`,
+                    backgroundColor: theme.background(2),
+                },
+            }}
+            title={item.displayName}
+            titleProps={{
+                variant: "body2",
+            }}
+            href={href}
+        />
     );
+
+    if (href)
+        return (
+            <ButtonBase onClick={onDismiss} disableRipple disableTouchRipple>
+                {label}
+            </ButtonBase>
+        );
+    else return label;
 }
