@@ -27,7 +27,7 @@ export default function InfoCardSupport({
     id,
     tag,
     name,
-    title,
+    title = "???",
     rarity = 3,
     specialty,
     size = 128,
@@ -69,6 +69,17 @@ export default function InfoCardSupport({
             });
     };
 
+    const titleVariant = (() => {
+        if (title.split(" ").length === 1) {
+            return title.length > 17 ? "subtitle3" : "body3";
+        }
+        return title.length > 23 ? "subtitle3" : "body3";
+    })();
+
+    const nameVariant = (() => {
+        return name.length > 13 ? "body3" : "body2";
+    })();
+
     return (
         <Card
             sx={styles.root()}
@@ -87,15 +98,10 @@ export default function InfoCardSupport({
                     tooltipArrow="top"
                 />
                 <Box sx={{ p: 1 }}>
-                    {title && (
-                        <Text variant="body3" sx={styles.text()}>
-                            [{title || "???"}]
-                        </Text>
-                    )}
-                    <Text
-                        variant={name.length > 13 ? "body3" : "body2"}
-                        sx={styles.text()}
-                    >
+                    <Text variant={titleVariant} sx={styles.text()}>
+                        [{title}]
+                    </Text>
+                    <Text variant={nameVariant} sx={styles.text()}>
                         {name}
                     </Text>
                 </Box>
