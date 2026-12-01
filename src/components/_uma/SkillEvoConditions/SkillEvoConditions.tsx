@@ -37,7 +37,7 @@ export default function SkillEvoConditions({
                             spacing={2}
                             sx={{ p: 1, alignItems: "baseline" }}
                         >
-                            <Grid size="auto">
+                            <Grid size={0.375}>
                                 <Text variant="body2" weight="highlight">
                                     {`${index + 1})`}
                                 </Text>
