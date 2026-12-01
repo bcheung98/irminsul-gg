@@ -5,11 +5,14 @@ import SkillInfo from "../SkillInfo";
 import SkillEvoConditions from "../SkillEvoConditions";
 
 // MUI imports
+import { useTheme } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
+import Divider from "@mui/material/Divider";
+import Card from "@mui/material/Card";
 
 // Helper imports
-import { useStore, useServerStore } from "@/stores";
+import { useServerStore } from "@/stores";
 import { toTitleCase } from "@/utils";
 
 // Type imports
@@ -26,7 +29,6 @@ export default function CharacterSkills({
 }) {
     const shouldShowSkill = (key: UmaSkillKey) => {
         if (skills[key]?.length === 0) return false;
-
         return true;
     };
 
@@ -56,10 +58,6 @@ export default function CharacterSkills({
     );
 }
 
-function formatTitle(key: string) {
-    return key === "evo" ? "Evolved" : toTitleCase(key);
-}
-
 function SkillContent({
     skillKey,
     skills,
@@ -67,7 +65,8 @@ function SkillContent({
     skillKey: UmaSkillKey;
     skills: number[] | UmaCharacterEvoSkill[];
 }) {
-    const server = useStore(useServerStore, (state) => state.uma);
+    const server = useServerStore((state) => state.uma);
+
     const getEvoSkills = (evos: UmaCharacterEvoSkill[]) => {
         if (server === "Asia") return evos;
 
@@ -82,7 +81,7 @@ function SkillContent({
     return (
         <Stack spacing={1}>
             {skillList.length > 0 && (
-                <Text weight="highlight">{`${formatTitle(skillKey)} Skills`}</Text>
+                <Text weight="highlight">{formatTitle(skillKey)}</Text>
             )}
             {skillKey !== "evo" ? (
                 <Skill
@@ -115,28 +114,40 @@ function Skill({
 }
 
 function EvoSkill({ skills }: { skills: UmaCharacterEvoSkill[] }) {
+    const theme = useTheme();
+
     return (
-        <Stack spacing={4}>
-            {skills.map((skill, index) => (
-                <Stack key={index} spacing={0.5}>
-                    <SkillEvoConditions conditions={skill.conditions} />
-                    {[skill.old, skill.new].map((s, i) => (
-                        <Grid
-                            key={i}
-                            container
-                            columnSpacing={2}
-                            alignItems="center"
-                        >
-                            <Grid size={i === 0 ? { xs: 10, sm: 4 } : 12}>
-                                <SkillInfo skillID={s} expand={Boolean(i)} />
+        <Stack spacing={3}>
+            {skills.map((skill) => (
+                <Card
+                    key={skill.new}
+                    sx={{
+                        backgroundColor: theme.background(2),
+                        borderRadius: "8px",
+                    }}
+                >
+                    <Stack divider={<Divider />}>
+                        <Stack spacing={1} sx={{ px: 1, pt: 1, pb: 2 }}>
+                            <Grid
+                                container
+                                columnSpacing={2}
+                                sx={{ alignItems: "center" }}
+                            >
+                                <Grid size={{ xs: 10, sm: 4 }}>
+                                    <SkillInfo skillID={skill.old} />
+                                </Grid>
+                                <Grid size="auto">{<Text>❯❯❯</Text>}</Grid>
                             </Grid>
-                            <Grid size="auto">
-                                {i == 0 && <Text>❯❯❯</Text>}
-                            </Grid>
-                        </Grid>
-                    ))}
-                </Stack>
+                            <SkillInfo skillID={skill.new} expand />
+                        </Stack>
+                        <SkillEvoConditions conditions={skill.conditions} />
+                    </Stack>
+                </Card>
             ))}
         </Stack>
     );
+}
+
+function formatTitle(key: string) {
+    return `${key === "evo" ? "Evolved" : toTitleCase(key)} Skills`;
 }
