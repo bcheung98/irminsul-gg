@@ -57,7 +57,6 @@ export default function EventPopup({
     }
 
     const interaction = getEventInteraction(event);
-    console.log(interaction)
 
     return (
         <Box
