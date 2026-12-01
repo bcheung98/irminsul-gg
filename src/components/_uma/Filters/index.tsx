@@ -11,6 +11,7 @@ import {
     createGroupedFilterButtons,
 } from "@/components/Filters";
 import { rarities, rarityMap, specialties } from "@/data/uma/common";
+import { supportEffectValues, supportEffects } from "@/data/uma/supportEffects";
 
 // Type imports
 import type { FilterGroups, FilterGroupsProps } from "@/types/filters";
@@ -18,6 +19,10 @@ import type { FilterGroups, FilterGroupsProps } from "@/types/filters";
 export { UmaCharacterFilters, UmaSupportFilters, UmaSkillFilters };
 
 export function umaFilters({ key }: FilterGroupsProps): FilterGroups {
+    const supportEffectNames = supportEffects
+        .map((effect) => effect.displayName)
+        .filter((effect) => effect !== "Minigame Effectiveness");
+
     const aptitudeButtons = {
         Track: ["Turf", "Dirt"],
         Distance: ["Sprint", "Mile", "Medium", "Long"],
@@ -86,6 +91,17 @@ export function umaFilters({ key }: FilterGroupsProps): FilterGroups {
                           getTooltip: () => "",
                       }),
             padding: key === "uma/characters" ? "4px 8px" : 0,
+        },
+        supportEffect: {
+            name: "Support Effects",
+            tag: "supportEffect",
+            description: "Selected values apply to max level cards",
+            buttons: createFilterButtons({
+                items: supportEffectNames,
+                getLabel: (effect: string) => effect,
+            }),
+            variant: "quantizedList",
+            maxValues: supportEffectValues,
         },
         conditions: {
             name: "Conditions",
