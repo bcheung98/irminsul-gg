@@ -98,4 +98,13 @@ export const weeklyBossMaterials = [
         source: "Kusarikku",
         release: { version: "3.2" },
     },
+    {
+        id: 110012,
+        category: "weekly",
+        name: "Doomsday Blade",
+        tag: "Doomsday Blade",
+        rarity: 5,
+        source: "Nameless Kelim",
+        release: { version: "3.4" },
+    },
 ];
