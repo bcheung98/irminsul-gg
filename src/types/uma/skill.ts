@@ -15,6 +15,7 @@ export interface UmaSkill {
     conditions: UmaSkillCondition[];
     conditionsEN?: UmaSkillCondition[];
     evolutions?: UmaSkillEvolution[];
+    preEvo?: UmaSkillPreEvolution;
     tags: string[];
     scenarioEvents?: number[];
     versions?: number[];
@@ -41,6 +42,11 @@ export interface UmaSkillEvolution {
     cardID?: number;
     scenarioID?: number;
     evos: number[];
+}
+
+export interface UmaSkillPreEvolution {
+    charID: number;
+    old: number;
 }
 
 export type UmaSkillEffect = keyof typeof skillEffects;

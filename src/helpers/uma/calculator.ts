@@ -228,6 +228,7 @@ export function createSkillOptions(skills: UmaSkill[]): UmaSkillOption[] {
         icon: skill.icon,
         rarity: skill.rarity,
         values: skill.values || [],
+        preEvo: skill.preEvo,
     }));
 }
 
@@ -246,11 +247,13 @@ export function sortSkills(skills: UmaSkillOption[]) {
         // Unique skills
         if ([3, 4, 5].includes(skill.rarity)) {
             skillTypes.passives.push(skill);
-        } // Special case for Runaway
+        }
+        // Special case for Runaway
         else if (skill.icon === 40012) {
             skillTypes.special.push(skill);
         }
-        // Green skills with no aptitude requirement (excluding Lone Wolf, Sympathy, Lucky Seven, and Restraint)
+        // Green skills with no aptitude requirement
+        // (excluding Lone Wolf, Sympathy, Lucky Seven, and Restraint)
         else if (
             !SPECIAL_GREEN_SKILLS.has(skill.id) &&
             skill.icon < 10061 && // IDs 10061, 10062, 10066, correspond to Lucky Seven
@@ -264,7 +267,13 @@ export function sortSkills(skills: UmaSkillOption[]) {
         }
     });
 
-    return Object.values(skillTypes)
-        .map((item) => item.sort((a, b) => sortBy(b.id, a.id)))
-        .flat();
+    return Object.values(skillTypes).flatMap((item) =>
+        item.sort((a, b) => {
+            // Use base gold skill IDs for evo skills
+            const ai = a.preEvo?.old ?? a.id;
+            const bi = b.preEvo?.old ?? b.id;
+
+            return sortBy(bi, ai);
+        }),
+    );
 }

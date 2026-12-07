@@ -19,7 +19,9 @@ import { useUmaContext } from "@/context";
 import { matchSorter } from "match-sorter";
 
 // Type imports
-import { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaSkill } from "@/types/uma/skill";
+import type { UmaCharacterEvoSkill } from "@/types/uma/character";
 
 export default function RatingCalculatorSkillSelector({
     character,
@@ -27,16 +29,20 @@ export default function RatingCalculatorSkillSelector({
     values,
     placeholder = "Add Skill",
     handleChange,
+    evoSkills,
 }: {
     character: number | null;
     options: UmaSkillOption[];
     values: UmaSkillOption[];
     placeholder?: string;
     handleChange: (newValue: UmaSkillOption[] | null) => void;
+    evoSkills: UmaCharacterEvoSkill[];
 }) {
     const theme = useTheme();
 
     const { skills } = useUmaContext();
+
+    const skillLookup = new Map(skills.map((skill) => [skill.id, skill]));
 
     const SkillListbox = createVirtualizedListbox<UmaSkillOption>({
         desktopRowHeight: 36,
@@ -48,10 +54,19 @@ export default function RatingCalculatorSkillSelector({
 
     const getOptionDisabled = (option: UmaSkillOption) => {
         const skill = skills.find((skill) => skill.id === option.id);
-        // Prevent picking current selected character's Unique Skill
-        if (character && skill && skill.unique) {
-            if (skill.unique === character) return true;
+        if (character && skill) {
+            // Prevent picking current selected character's Unique Skill
+            if (skill.unique) {
+                if (skill.unique === character) return true;
+            }
+
+            // Prevent picking evolution skills of other characters
+            if (option.rarity === 6) {
+                if (!evoSkills.map((evo) => evo.new).includes(option.id))
+                    return true;
+            }
         }
+
         return values.includes(option);
     };
 
@@ -88,6 +103,7 @@ export default function RatingCalculatorSkillSelector({
             onHighlightChange={handleHighlightChange}
             onChange={(event, newValues, reason) => {
                 let nextValues = newValues;
+
                 // Prevent clearing input when pressing Backspace/Delete
                 if (
                     event.type === "keydown" &&
@@ -97,15 +113,18 @@ export default function RatingCalculatorSkillSelector({
                 ) {
                     return;
                 }
+
                 // If another version of an already added skill is selected,
                 // replace that skill with the newer version instead
                 const option = nextValues.at(-1);
                 if (option) {
-                    const skill = skills.find(
-                        (skill) => skill.id === option.id,
+                    const otherVersions = getRelatedSkills(
+                        option.id,
+                        skillLookup,
                     );
-                    if (skill && skill.versions) {
-                        skill.versions.forEach((id) => {
+
+                    if (otherVersions) {
+                        otherVersions.forEach((id) => {
                             const index = values.findIndex(
                                 (item) => item.id === id,
                             );
@@ -183,4 +202,42 @@ function filterOptions(options: UmaSkillOption[], searchValue: string) {
         keys: ["name"],
         threshold: matchSorter.rankings.WORD_STARTS_WITH,
     }).sort((a, b) => sortBy(b.icon, a.icon) || sortBy(b.name, a.name));
+}
+
+function getRelatedSkills(
+    id: number,
+    lookup: ReadonlyMap<number, UmaSkill>,
+): number[] {
+    const visited = new Set<number>();
+
+    function traverse(skillID: number) {
+        if (visited.has(skillID)) return;
+
+        const skill = lookup.get(skillID);
+        if (!skill) return;
+
+        visited.add(skillID);
+
+        // Other versions
+        for (const version of skill.versions ?? []) {
+            traverse(version);
+        }
+
+        // Evolutions
+        for (const evolution of skill.evolutions ?? []) {
+            for (const evo of evolution.evos) {
+                traverse(evo);
+            }
+        }
+
+        // Pre-evolution
+        if (skill.preEvo) {
+            traverse(skill.preEvo.old);
+        }
+    }
+
+    traverse(id);
+    visited.delete(id);
+
+    return [...visited];
 }

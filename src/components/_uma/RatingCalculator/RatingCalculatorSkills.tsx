@@ -16,7 +16,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 // Helper imports
 import { useUmaContext } from "@/context";
 import { useTEHelperData } from "../TEHelper/TEHelper.utils";
-import { useStore, useServerStore, useRatingCalculatorStore } from "@/stores";
+import { useServerStore, useRatingCalculatorStore } from "@/stores";
 import {
     createSkillOptions,
     getUniqueSkill,
@@ -26,45 +26,60 @@ import {
 // Type imports
 import type { UmaSkill } from "@/types/uma/skill";
 import type { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaCharacterEvoSkills } from "@/types/uma/character";
 
 export default function RatingCalculatorSkills() {
     const { characters } = useTEHelperData();
-    const { skills: skillList } = useUmaContext();
+    const { skills, evolutions } = useUmaContext();
 
-    const server = useStore(useServerStore, (state) => state.uma);
+    const skillLookup = new Map(skills.map((skill) => [skill.id, skill]));
+
+    const evoLookup = new Map(
+        (evolutions || []).flatMap((evo) =>
+            evo.evolutions.map((e) => [e.new, e.old]),
+        ),
+    );
+
+    const server = useServerStore((state) => state.uma);
     const hideUnreleasedContent = server === "NA";
 
-    const selectedSkills = useStore(
-        useRatingCalculatorStore,
-        (state) => state.skills,
+    const character = useRatingCalculatorStore((state) => state.character);
+
+    const stats = useRatingCalculatorStore((state) => state.stats);
+
+    const selectedSkills = useRatingCalculatorStore((state) => state.skills);
+    const setSelectedSkills = useRatingCalculatorStore(
+        (state) => state.setSkills,
     );
-    const {
-        character,
-        stats,
-        skills,
-        hiddenSkills,
-        orderByInput,
-        setSkills,
-        setHiddenSkills,
-        setOrderByInput,
-    } = useRatingCalculatorStore();
+
+    const hiddenSkills = useRatingCalculatorStore(
+        (state) => state.hiddenSkills,
+    );
+    const setHiddenSkills = useRatingCalculatorStore(
+        (state) => state.setHiddenSkills,
+    );
+
+    const orderByInput = useRatingCalculatorStore(
+        (state) => state.orderByInput,
+    );
+    const setOrderByInput = useRatingCalculatorStore(
+        (state) => state.setOrderByInput,
+    );
 
     const [skillData, setSkillData] = useState<UmaSkill[]>([]);
 
     useEffect(() => {
-        let items = [...skillList];
+        let items = [...skills];
         items = items.filter((item) => item.rarity !== 3);
         if (hideUnreleasedContent) {
             items = items.filter((item) => item.global);
         }
         setSkillData(items);
-    }, [skillList, server]);
+    }, [skills, server]);
 
-    const [values, setValues] = useState<UmaSkillOption[]>([]);
     const handleChange = (newValue: UmaSkillOption[] | null) => {
         if (newValue) {
-            setValues(() => newValue as UmaSkillOption[]);
-            setSkills(newValue);
+            setSelectedSkills(newValue);
             const newHidden = hiddenSkills.filter(
                 (skill) => !newValue.map((item) => item.id).includes(skill),
             );
@@ -73,43 +88,60 @@ export default function RatingCalculatorSkills() {
     };
 
     const clearInput = () => {
-        setValues(() => []);
-        setSkills([]);
+        setSelectedSkills([]);
         hiddenSkills.forEach((skill) => setHiddenSkills(skill));
     };
 
-    useEffect(() => {
-        if (selectedSkills) {
-            setValues(selectedSkills);
-        }
-    }, [selectedSkills]);
+    const uniqueSkills = useMemo(() => {
+        return skills.filter((item) => item.unique === character);
+    }, [character]);
 
-    /**
-     * When the selected character is changed,
-     * remove their Unique Skill from the list of selected skills
-     */
+    const characterEvoSkills = useMemo(() => {
+        return getCharacterEvoList(character, evolutions);
+    }, [character, evolutions]);
+
     useEffect(() => {
-        const uniqueSkills = skillList.filter(
-            (item) => item.unique === character,
-        );
+        // When the selected character is changed,
+        // remove their Unique Skill from the list of selected skills
         uniqueSkills.forEach((skill) => {
-            if (skill) {
-                const index = skills.findIndex((item) => item.id === skill.id);
-                if (index !== -1) {
-                    const newValues = skills.toSpliced(index, 1);
-                    setValues(() => newValues);
-                    setSkills(newValues);
-                }
-                if (hiddenSkills.includes(skill.id)) {
-                    setHiddenSkills(skill.id);
-                }
+            const index = selectedSkills.findIndex(
+                (item) => item.id === skill.id,
+            );
+
+            if (index !== -1) {
+                const newValues = selectedSkills.toSpliced(index, 1);
+                setSelectedSkills(newValues);
+            }
+
+            if (hiddenSkills.includes(skill.id)) {
+                setHiddenSkills(skill.id);
             }
         });
+
+        // When the selected character is changed,
+        // revert any evolved skills back to their gold versions
+        const updatedSkills = selectedSkills.map((skill) => {
+            if (skill.rarity === 6) {
+                const newID = evoLookup.get(skill.id);
+
+                if (newID) {
+                    const newSkill = skillLookup.get(newID);
+
+                    if (newSkill) {
+                        return createSkillOptions([newSkill])[0];
+                    }
+                }
+            }
+
+            return skill;
+        });
+
+        setSelectedSkills(updatedSkills);
     }, [character]);
 
     const [uniqueSkill, setUniqueSkill] = useState<UmaSkillOption | null>(null);
     useEffect(() => {
-        const skill = getUniqueSkill(characters, character, skillList, stats);
+        const skill = getUniqueSkill(characters, character, skills, stats);
         if (skill) {
             setUniqueSkill(() => skill);
         }
@@ -123,9 +155,9 @@ export default function RatingCalculatorSkills() {
         setOrderByInput(!orderByInput);
     };
 
-    let currentSkills = [...values];
+    let displayedSkills = [...selectedSkills];
     if (!orderByInput) {
-        currentSkills = sortSkills(currentSkills);
+        displayedSkills = sortSkills(displayedSkills);
     }
 
     return (
@@ -149,18 +181,18 @@ export default function RatingCalculatorSkills() {
                             unique
                             skill={uniqueSkill}
                             options={options}
-                            values={values}
+                            values={selectedSkills}
                             handleChange={handleChange}
                         />
                     </Grid>
                 )}
-                {values.length > 0 &&
-                    currentSkills.map((skill) => (
+                {selectedSkills.length > 0 &&
+                    displayedSkills.map((skill) => (
                         <Grid key={skill.id} size={{ xs: 12, md: 6 }}>
                             <RatingCalculatorSkill
                                 skill={skill}
                                 options={options}
-                                values={values}
+                                values={selectedSkills}
                                 handleChange={handleChange}
                             />
                         </Grid>
@@ -169,8 +201,9 @@ export default function RatingCalculatorSkills() {
             <RatingCalculatorSkillSelector
                 character={character}
                 options={options}
-                values={values}
+                values={selectedSkills}
                 handleChange={handleChange}
+                evoSkills={characterEvoSkills}
             />
             <FlexBox spacing={2}>
                 <Switch
@@ -184,4 +217,17 @@ export default function RatingCalculatorSkills() {
             </FlexBox>
         </Stack>
     );
+}
+
+function getCharacterEvoList(
+    character: number | null,
+    evolutions?: UmaCharacterEvoSkills[],
+) {
+    if (!character || !evolutions) return [];
+
+    const evos = evolutions.find((evo) => evo.id === character);
+
+    if (!evos) return [];
+
+    return evos.evolutions;
 }
