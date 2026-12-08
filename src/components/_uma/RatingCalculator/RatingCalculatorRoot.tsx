@@ -8,21 +8,26 @@ import { UmaContext } from "@/context";
 import { TEHelperDataContext } from "../TEHelper/TEHelper.utils";
 
 // Type imports
-import { UmaCharacter } from "@/types/uma";
-import { UmaSkill } from "@/types/uma/skill";
-import { UmaCharacterProfile } from "@/types/uma/character";
+import type { UmaCharacter } from "@/types/uma";
+import type { UmaSkill } from "@/types/uma/skill";
+import type {
+    UmaCharacterEvoSkills,
+    UmaCharacterProfile,
+} from "@/types/uma/character";
 
 export default function RatingCalculatorRoot({
     characters,
     skills,
+    evolutions,
     profiles,
 }: {
     characters: UmaCharacter[];
     skills: UmaSkill[];
+    evolutions: UmaCharacterEvoSkills[];
     profiles: UmaCharacterProfile[];
 }) {
     return (
-        <UmaContext value={{ skills, events: {}, profiles }}>
+        <UmaContext value={{ skills, events: {}, evolutions, profiles }}>
             <TEHelperDataContext value={{ characters, supports: [] }}>
                 <RatingCalculator />
             </TEHelperDataContext>

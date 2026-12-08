@@ -12,7 +12,10 @@ import { getMetadata } from "@/helpers/metadata";
 // Type imports
 import { UmaCharacter } from "@/types/uma";
 import { UmaSkill } from "@/types/uma/skill";
-import { UmaCharacterProfile } from "@/types/uma/character";
+import {
+    UmaCharacterEvoSkills,
+    UmaCharacterProfile,
+} from "@/types/uma/character";
 
 export const metadata = getMetadata({
     overrides: {
@@ -26,13 +29,15 @@ export const metadata = getMetadata({
 export default async function Page() {
     const characterData = await getDataSet<UmaCharacter>("uma/characters");
     const skillData = await getDataSet<UmaSkill>("uma/skills");
+    const evoData = await getDataSet<UmaCharacterEvoSkills>("uma/evolutions");
     const profileData = await getDataSet<UmaCharacterProfile>(
         "uma/character-profiles",
     );
 
-    const [characters, skills, profiles] = await Promise.all([
+    const [characters, skills, evolutions, profiles] = await Promise.all([
         characterData,
         skillData,
+        evoData,
         profileData,
     ]);
 
@@ -61,7 +66,9 @@ export default async function Page() {
 
     return (
         <Suspense fallback={<Loader />}>
-            <RatingCalculatorRoot {...{ characters, skills, profiles }} />
+            <RatingCalculatorRoot
+                {...{ characters, skills, evolutions, profiles }}
+            />
         </Suspense>
     );
 }

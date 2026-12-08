@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export interface RatingCalculatorState {
-    character: number | null;
+    character: number;
     stats: DataArray;
     aptitude: UmaCharacterAptitude;
     skills: UmaSkillOption[];
@@ -14,7 +14,7 @@ export interface RatingCalculatorState {
 }
 
 export interface RatingCalculatorActions {
-    addCharacter: (character: number | null) => void;
+    addCharacter: (character: number) => void;
     addAptitude: (aptitude: UmaCharacterAptitude) => void;
     setAptitude: (
         key1: keyof UmaCharacterAptitude,

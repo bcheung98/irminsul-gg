@@ -1,4 +1,5 @@
-import { UmaSkillRarity } from ".";
+import type { UmaSkillRarity } from ".";
+import type { UmaSkillPreEvolution } from "./skill";
 
 export type DataArray = [
     number,
@@ -19,5 +20,6 @@ export interface UmaSkillOption {
     nameJPNative: string;
     icon: number;
     rarity: UmaSkillRarity;
+    preEvo?: UmaSkillPreEvolution;
     values: string[];
 }
