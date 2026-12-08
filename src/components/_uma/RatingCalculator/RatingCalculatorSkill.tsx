@@ -4,77 +4,70 @@ import { useState } from "react";
 import FlexBox from "@/components/FlexBox";
 import Text from "@/components/Text";
 import Image from "@/components/Image";
-import Tooltip from "@/components/Tooltip";
 import ContentDialog from "@/components/ContentDialog";
 import SkillPopup from "../SkillPopup";
-import RatingCalculatorSkillSelector from "./RatingCalculatorSkillSelector";
+import RatingCalculatorSkillActions from "./RatingCalculatorSkillActions";
 
 // MUI imports
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
-import Popover from "@mui/material/Popover";
-import IconButton, { IconButtonProps } from "@mui/material/IconButton";
-import DeleteIcon from "@mui/icons-material/Delete";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import EditIcon from "@mui/icons-material/Edit";
-import { SvgIconProps } from "@mui/material/SvgIcon";
 
 // Helper imports
 import { useUmaContext } from "@/context";
-import { useRatingCalculatorStore } from "@/stores";
+import { useRatingCalculatorStore, useServerStore } from "@/stores";
 import {
     calculateSkillScore,
     calculateUniqueLevelScore,
+    createSkillOptions,
 } from "@/helpers/uma/calculator";
 import { getUmaSkillRarityColor } from "@/helpers/uma/rarityColors";
+import { getRelatedSkills } from "@/helpers/uma/skills";
 
 // Type imports
-import { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaSkill } from "@/types/uma/skill";
 
 export default function RatingCalculatorSkill({
     skill,
-    options,
-    values,
     unique,
-    handleChange,
 }: {
     skill: UmaSkillOption;
-    options: UmaSkillOption[];
-    values: UmaSkillOption[];
     unique?: boolean;
-    handleChange: (newValue: UmaSkillOption[] | null) => void;
 }) {
     const theme = useTheme();
 
-    const { skills: skillData } = useUmaContext();
-    const currentSkillData = skillData.find((s) => s.id === skill.id);
+    const { skills } = useUmaContext();
 
-    const {
-        character,
-        stats,
-        aptitude,
-        skills,
-        hiddenSkills,
-        setSkills,
-        setHiddenSkills,
-    } = useRatingCalculatorStore();
+    const server = useServerStore((state) => state.uma);
+
+    const charID = useRatingCalculatorStore((state) => state.character);
+    const stats = useRatingCalculatorStore((state) => state.stats);
+    const aptitude = useRatingCalculatorStore((state) => state.aptitude);
+
+    const skillLookup = new Map(skills.map((s) => [s.id, s]));
+    const currentSkillData = skillLookup.get(skill.id);
+    const relatedSkills = getRelatedSkills(skill.id, skillLookup, {
+        charID,
+        server,
+    });
+
+    const selectedSkills = useRatingCalculatorStore((state) => state.skills);
+    const setSelectedSkills = useRatingCalculatorStore(
+        (state) => state.setSkills,
+    );
+
+    const hiddenSkills = useRatingCalculatorStore(
+        (state) => state.hiddenSkills,
+    );
+    const setHiddenSkills = useRatingCalculatorStore(
+        (state) => state.setHiddenSkills,
+    );
 
     const [skillPopupOpen, setSkillPopupOpen] = useState(false);
     const handleSkillPopupClickOpen = () => {
         currentSkillData && setSkillPopupOpen(true);
     };
-
-    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-    const handleClickOpen = (event: React.MouseEvent<HTMLElement>) => {
-        !unique && setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => {
-        !unique && setAnchorEl(null);
-    };
-    const open = Boolean(anchorEl);
 
     const [hidden, setHidden] = useState(hiddenSkills.includes(skill.id));
     const handleHiddenChange = () => {
@@ -82,33 +75,47 @@ export default function RatingCalculatorSkill({
         setHiddenSkills(skill.id);
     };
 
-    const handleDelete = () => {
+    const handleDeleteSkill = () => {
         if (hidden) setHiddenSkills(skill.id);
-        const newValues = skills.filter((i) => skill.id !== i.id);
-        setSkills(newValues);
+        const newValues = selectedSkills.filter((i) => skill.id !== i.id);
+        setSelectedSkills(newValues);
     };
 
-    const iconButtonProps: IconButtonProps = {
-        sx: {
-            p: 0.5,
-            color: theme.contentBox.color.header,
-            borderRadius: "4px",
-            border: `1px solid ${theme.border.color.primary}`,
-            backgroundColor: theme.contentBox.backgroundColor.headerHover,
-            "&:hover": {
-                backgroundColor:
-                    theme.contentBox.backgroundColor.headerSelectedHover,
-            },
-        },
-    };
+    const canEvolve = (() => {
+        if (!charID || !currentSkillData) return false;
 
-    const iconProps: SvgIconProps = {
-        sx: {
-            fontSize: {
-                xs: "16px",
-                sm: "18px",
-            },
-        },
+        if (currentSkillData.evolutions) {
+            return currentSkillData.evolutions
+                .map((evo) => evo.cardID)
+                .includes(charID);
+        }
+
+        if (currentSkillData.preEvo) {
+            return currentSkillData.preEvo.charID === charID;
+        }
+    })();
+
+    const handleUpdateSkill = (skill: UmaSkill) => {
+        if (!currentSkillData) return;
+
+        const newValues = [...selectedSkills];
+
+        const option = createSkillOptions([skill])[0];
+
+        const index = newValues.findIndex(
+            (item) => item.id === currentSkillData.id,
+        );
+
+        if (index !== -1) {
+            newValues.splice(index, 1, option);
+        }
+
+        setSelectedSkills(Array.from(new Set(newValues)));
+
+        const newHidden = hiddenSkills.filter(
+            (skill) => !newValues.map((item) => item.id).includes(skill),
+        );
+        newHidden.forEach((skill) => setHiddenSkills(skill));
     };
 
     const opacity = hidden ? 0.35 : 1;
@@ -146,13 +153,30 @@ export default function RatingCalculatorSkill({
                     alignItems="center"
                     sx={{ opacity, textWrap: "pretty" }}
                 >
-                    <Image
-                        src={`uma/skills/${skill?.icon}`}
-                        alt={skill.id.toString()}
-                        size={28}
-                        style={{ cursor: "pointer" }}
-                        onClick={handleSkillPopupClickOpen}
-                    />
+                    <FlexBox sx={{ position: "relative" }}>
+                        <Image
+                            src={`uma/skills/${skill?.icon}`}
+                            alt={skill.id.toString()}
+                            size={28}
+                            style={{ cursor: "pointer" }}
+                            onClick={handleSkillPopupClickOpen}
+                        />
+                        <Box
+                            sx={{
+                                display:
+                                    canEvolve && skill.rarity === 2
+                                        ? "block"
+                                        : "none",
+                                position: "absolute",
+                                top: -1.25,
+                                right: -2.5,
+                                backgroundColor: "#fc47b0",
+                                width: "7px",
+                                height: "7px",
+                                borderRadius: "50%",
+                            }}
+                        />
+                    </FlexBox>
                     <Text
                         variant="body2"
                         weight="highlight"
@@ -171,7 +195,7 @@ export default function RatingCalculatorSkill({
                         {skillName}
                     </Text>
                 </Stack>
-                <FlexBox spacing={unique ? 2 : 1}>
+                <FlexBox spacing={unique ? 2 : 0.5}>
                     {unique ? (
                         <Text
                             variant="subtitle1"
@@ -181,28 +205,14 @@ export default function RatingCalculatorSkill({
                             {`(Lvl ${stats[6]})`}
                         </Text>
                     ) : (
-                        <>
-                            <Tooltip title="Toggle" placement="top">
-                                <IconButton
-                                    onClick={handleHiddenChange}
-                                    {...iconButtonProps}
-                                >
-                                    {hidden ? (
-                                        <VisibilityIcon {...iconProps} />
-                                    ) : (
-                                        <VisibilityOffIcon {...iconProps} />
-                                    )}
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title="Remove" placement="top">
-                                <IconButton
-                                    onClick={handleDelete}
-                                    {...iconButtonProps}
-                                >
-                                    <DeleteIcon {...iconProps} />
-                                </IconButton>
-                            </Tooltip>
-                        </>
+                        <RatingCalculatorSkillActions
+                            hidden={hidden}
+                            skillLookup={skillLookup}
+                            relatedSkills={relatedSkills}
+                            handleUpdateSkill={handleUpdateSkill}
+                            handleHiddenChange={handleHiddenChange}
+                            handleDeleteSkill={handleDeleteSkill}
+                        />
                     )}
                     <Box
                         sx={{
@@ -216,24 +226,17 @@ export default function RatingCalculatorSkill({
                         }}
                     >
                         <Text
-                            variant="subtitle2"
+                            variant="body3"
                             weight="highlight"
                             sx={{
                                 textAlign: "center",
                                 opacity,
+                                userSelect: "none",
                             }}
                         >
                             {`${score >= 0 ? "+" : ""}${score}`}
                         </Text>
                     </Box>
-                    {/* <Tooltip title="Edit" placement="top">
-                        <IconButton
-                            onClick={handleClickOpen}
-                            {...iconButtonProps}
-                        >
-                            <EditIcon {...iconProps} />
-                        </IconButton>
-                    </Tooltip> */}
                 </FlexBox>
             </FlexBox>
             <ContentDialog
@@ -255,38 +258,6 @@ export default function RatingCalculatorSkill({
                     />
                 )}
             </ContentDialog>
-            {/* <Popover
-                open={open}
-                anchorEl={anchorEl}
-                onClose={handleClose}
-                anchorOrigin={{
-                    vertical: "bottom",
-                    horizontal: -80,
-                }}
-                transformOrigin={{
-                    vertical: "top",
-                    horizontal: "center",
-                }}
-            >
-                <Card
-                    sx={{
-                        backgroundColor: theme.background(2),
-                        border: `1px solid ${theme.border.color.primary}`,
-                        borderRadius: "8px",
-                        p: 1,
-                        width: { xs: "90vw", md: "50vw", xl: "25vw" },
-                    }}
-                >
-                    <RatingCalculatorSkillSelector
-                        character={character}
-                        options={options}
-                        values={values}
-                        activeSkill={skill}
-                        placeholder="Edit Skill"
-                        handleChange={handleChange}
-                    />
-                </Card>
-            </Popover> */}
         </>
     );
 }

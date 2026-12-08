@@ -1,3 +1,5 @@
+import { matchSorter } from "match-sorter";
+
 // Component imports
 import TextLabel from "@/components/TextLabel";
 import SearchBar from "@/components/SearchBar";
@@ -16,11 +18,10 @@ import Autocomplete from "@mui/material/Autocomplete";
 // Helper imports
 import { sortBy } from "@/utils";
 import { useUmaContext } from "@/context";
-import { matchSorter } from "match-sorter";
+import { getRelatedSkills } from "@/helpers/uma/skills";
 
 // Type imports
 import type { UmaSkillOption } from "@/types/uma/calculator";
-import type { UmaSkill } from "@/types/uma/skill";
 import type { UmaCharacterEvoSkill } from "@/types/uma/character";
 
 export default function RatingCalculatorSkillSelector({
@@ -118,13 +119,13 @@ export default function RatingCalculatorSkillSelector({
                 // replace that skill with the newer version instead
                 const option = nextValues.at(-1);
                 if (option) {
-                    const otherVersions = getRelatedSkills(
+                    const relatedSkills = getRelatedSkills(
                         option.id,
                         skillLookup,
                     );
 
-                    if (otherVersions) {
-                        otherVersions.forEach((id) => {
+                    if (relatedSkills) {
+                        relatedSkills.forEach((id) => {
                             const index = values.findIndex(
                                 (item) => item.id === id,
                             );
@@ -202,42 +203,4 @@ function filterOptions(options: UmaSkillOption[], searchValue: string) {
         keys: ["name"],
         threshold: matchSorter.rankings.WORD_STARTS_WITH,
     }).sort((a, b) => sortBy(b.icon, a.icon) || sortBy(b.name, a.name));
-}
-
-function getRelatedSkills(
-    id: number,
-    lookup: ReadonlyMap<number, UmaSkill>,
-): number[] {
-    const visited = new Set<number>();
-
-    function traverse(skillID: number) {
-        if (visited.has(skillID)) return;
-
-        const skill = lookup.get(skillID);
-        if (!skill) return;
-
-        visited.add(skillID);
-
-        // Other versions
-        for (const version of skill.versions ?? []) {
-            traverse(version);
-        }
-
-        // Evolutions
-        for (const evolution of skill.evolutions ?? []) {
-            for (const evo of evolution.evos) {
-                traverse(evo);
-            }
-        }
-
-        // Pre-evolution
-        if (skill.preEvo) {
-            traverse(skill.preEvo.old);
-        }
-    }
-
-    traverse(id);
-    visited.delete(id);
-
-    return [...visited];
 }

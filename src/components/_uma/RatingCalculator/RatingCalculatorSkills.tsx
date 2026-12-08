@@ -177,24 +177,13 @@ export default function RatingCalculatorSkills() {
             <Grid container spacing={2}>
                 {uniqueSkill && (
                     <Grid size={{ xs: 12, md: 6 }}>
-                        <RatingCalculatorSkill
-                            unique
-                            skill={uniqueSkill}
-                            options={options}
-                            values={selectedSkills}
-                            handleChange={handleChange}
-                        />
+                        <RatingCalculatorSkill unique skill={uniqueSkill} />
                     </Grid>
                 )}
                 {selectedSkills.length > 0 &&
                     displayedSkills.map((skill) => (
                         <Grid key={skill.id} size={{ xs: 12, md: 6 }}>
-                            <RatingCalculatorSkill
-                                skill={skill}
-                                options={options}
-                                values={selectedSkills}
-                                handleChange={handleChange}
-                            />
+                            <RatingCalculatorSkill skill={skill} />
                         </Grid>
                     ))}
             </Grid>
