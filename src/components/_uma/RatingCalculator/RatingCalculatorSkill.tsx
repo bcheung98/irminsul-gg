@@ -41,9 +41,15 @@ export default function RatingCalculatorSkill({
 
     const server = useServerStore((state) => state.uma);
 
-    const charID = useRatingCalculatorStore((state) => state.character);
-    const stats = useRatingCalculatorStore((state) => state.stats);
-    const aptitude = useRatingCalculatorStore((state) => state.aptitude);
+    const {
+        character: charID,
+        stats,
+        aptitude,
+        skills: selectedSkills,
+        hiddenSkills,
+        setSkills: setSelectedSkills,
+        setHiddenSkills,
+    } = useRatingCalculatorStore();
 
     const skillLookup = new Map(skills.map((s) => [s.id, s]));
     const currentSkillData = skillLookup.get(skill.id);
@@ -51,18 +57,6 @@ export default function RatingCalculatorSkill({
         charID,
         server,
     });
-
-    const selectedSkills = useRatingCalculatorStore((state) => state.skills);
-    const setSelectedSkills = useRatingCalculatorStore(
-        (state) => state.setSkills,
-    );
-
-    const hiddenSkills = useRatingCalculatorStore(
-        (state) => state.hiddenSkills,
-    );
-    const setHiddenSkills = useRatingCalculatorStore(
-        (state) => state.setHiddenSkills,
-    );
 
     const [skillPopupOpen, setSkillPopupOpen] = useState(false);
     const handleSkillPopupClickOpen = () => {
