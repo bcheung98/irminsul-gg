@@ -103,9 +103,9 @@ export function getTrainingType(t: string | number | undefined) {
 }
 
 export function distOrTerrain(d?: number, t?: number) {
-    if (d) {
+    if (d !== undefined) {
         return getDistance(d);
-    } else if (t) {
+    } else if (t !== undefined) {
         return terrain[t - 1];
     } else {
         return "";
@@ -182,8 +182,13 @@ export function getHalf(h = 1) {
 }
 
 export function getDate(d: EventDate) {
-    const [y, m, h] = d;
-    return `${getYear(y)}, ${getHalf(h)} ${getMonth(m)} `;
+    if (d.length === 2) {
+        const [m, h] = d;
+        return `${getHalf(h)} ${getMonth(m)} `;
+    } else {
+        const [y, m, h] = d;
+        return `${getYear(y)}, ${getHalf(h)} ${getMonth(m)} `;
+    }
 }
 
 export function getGrade(g = 1) {
