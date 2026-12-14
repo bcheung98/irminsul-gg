@@ -2,6 +2,12 @@ import { VersionInfo } from "@/types/version";
 
 export const genshinVersions: VersionInfo[] = [
     {
+        version: "7.3",
+        name: "The World She Loves",
+        releaseDate: "2026-12-16 11:00:00 UTC+8",
+        notificationDate: "2026-12-14 19:00:00 UTC+0",
+    },
+    {
         version: "7.2",
         name: "Hour of Ruin",
         releaseDate: "2026-11-04 11:00:00 UTC+8",
