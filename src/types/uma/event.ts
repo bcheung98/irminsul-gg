@@ -150,7 +150,7 @@ export interface EventExtraProps {
     dateRange?: [EventDate, EventDate];
 }
 
-export type EventDate = [number, number, number];
+export type EventDate = [number, number] | [number, number, number];
 
 export type EventSubHint = Required<EventRewards>[];
 

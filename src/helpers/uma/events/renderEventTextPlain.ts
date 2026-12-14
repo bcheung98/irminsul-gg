@@ -370,6 +370,29 @@ const raceConditionFormatters = {
 
     clear_objective: ({ value }) => `Clear objective #${value}`,
 
+    non_obj_race_place: ({ props }) => {
+        const placement = getEventProps(props).placement;
+        let res = "";
+
+        if (placement.length === 1) {
+            res = `Place ${getOrdinal(placement[0])}`;
+        } else {
+            res = `Place ${getOrdinal(placement[0])}-${getOrdinal(placement[1])}`;
+        }
+
+        return `${res} in a non-objective race`;
+    },
+
+    gr: ({ props }) => {
+        const grade = getEventProps(props).gradeList;
+
+        if (grade.length === 1) {
+            return `※ ${getGrade(grade[0] / 100)}`;
+        } else {
+            return `※ ${getGrade(grade[0] / 100)}/${getGrade(grade[1] / 100)}`;
+        }
+    },
+
     win_g1: ({ count }) =>
         `Win ${
             Array.isArray(count)
@@ -810,6 +833,12 @@ const eventConditionFormatters = {
         const { conditions, dateRange } = getEventProps(props);
 
         return `${renderEventTextPlain(conditions[0], context)} between ${getDate(dateRange[0])} and ${getDate(dateRange[1])}`;
+    },
+
+    date_range: ({ props }) => {
+        const { dateRange } = getEventProps(props);
+
+        return `Occurs between ${getDate(dateRange[0])} and ${getDate(dateRange[1])}`;
     },
 } satisfies Record<string, EventTextFormatter>;
 

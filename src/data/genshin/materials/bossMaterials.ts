@@ -440,4 +440,13 @@ export const bossMaterials = [
         rarity: 4,
         release: { version: "7.2" },
     },
+    {
+        id: 113097,
+        category: "boss",
+        tag: "Damaged Flint",
+        name: "Damaged Flint",
+        source: "Chimeric Shellspinner",
+        rarity: 4,
+        release: { version: "7.3" },
+    },
 ];

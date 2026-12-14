@@ -40,6 +40,7 @@ export default function EventText({
             case "nl":
                 return <br />;
             case "rr":
+            case "standard_race_rewards":
                 return (
                     <RaceRewards
                         placement={props?.placement}
