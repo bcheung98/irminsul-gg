@@ -87,7 +87,7 @@ export function calculateSkillScore(
     aptitude: UmaCharacterAptitude,
     skill: UmaSkillOption,
 ) {
-    if (!skill.values) {
+    if (!skill.values || skill.values.length === 0) {
         console.warn(
             `Could not compute score for skill ${skill.name || skill.nameJP || skill.nameJPNative}`,
         );
