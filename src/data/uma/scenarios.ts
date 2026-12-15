@@ -34,7 +34,7 @@ export const scenarios: UmaScenario[] = [
         name: "Grandmasters Legacies Immortal",
         displayName: "Grand Masters: To Our Descendants",
         nameJP: "Grandmasters Legacies Immortal",
-        global: false,
+        global: true,
     },
     {
         id: 6,
@@ -95,6 +95,13 @@ export const scenarios: UmaScenario[] = [
         name: "Tracen-ken",
         displayName: "Come on In! Tracen-ken!",
         nameJP: "Tracen-ken",
+        global: false,
+    },
+    {
+        id: 15,
+        name: "Shuntaisai",
+        displayName: "Unraveling Our Shared History: The Shuntaisai Festival",
+        nameJP: "Shuntaisai",
         global: false,
     },
 ];

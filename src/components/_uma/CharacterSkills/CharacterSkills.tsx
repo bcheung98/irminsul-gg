@@ -5,15 +5,18 @@ import SkillInfo from "../SkillInfo";
 import SkillEvoConditions from "../SkillEvoConditions";
 
 // MUI imports
+import { useTheme } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
+import Divider from "@mui/material/Divider";
+import Card from "@mui/material/Card";
 
 // Helper imports
-import { useStore, useServerStore } from "@/stores";
+import { useServerStore } from "@/stores";
 import { toTitleCase } from "@/utils";
 
 // Type imports
-import {
+import type {
     UmaCharacterEvoSkill,
     UmaCharacterSkills,
     UmaSkillKey,
@@ -24,60 +27,17 @@ export default function CharacterSkills({
 }: {
     skills: UmaCharacterSkills;
 }) {
-    const server = useStore(useServerStore, (state) => state.uma);
-
-    const showSkill = (key: UmaSkillKey) => {
+    const shouldShowSkill = (key: UmaSkillKey) => {
         if (skills[key]?.length === 0) return false;
-        if (key === "evo") return server === "Asia";
         return true;
     };
-
-    const renderSkill = (key: UmaSkillKey, skills: number[]) => (
-        <Grid container spacing={2}>
-            {skills.map((skill, index) => (
-                <Grid key={index} size={12}>
-                    <SkillInfo skillID={skill} expand={key === "unique"} />
-                </Grid>
-            ))}
-        </Grid>
-    );
-
-    const renderEvoSkill = (skills: UmaCharacterEvoSkill[]) => (
-        <Stack spacing={4}>
-            {skills.map((skill, index) => (
-                <Stack key={index} spacing={0.5}>
-                    <SkillEvoConditions skillID={skill.new} />
-                    {Object.values(skill)
-                        .reverse()
-                        .map((s, i) => (
-                            <Grid
-                                key={i}
-                                container
-                                columnSpacing={2}
-                                alignItems="center"
-                            >
-                                <Grid size={i === 0 ? { xs: 10, sm: 4 } : 12}>
-                                    <SkillInfo
-                                        skillID={s}
-                                        expand={Boolean(i)}
-                                    />
-                                </Grid>
-                                <Grid size="auto">
-                                    {i == 0 && <Text>❯❯❯</Text>}
-                                </Grid>
-                            </Grid>
-                        ))}
-                </Stack>
-            ))}
-        </Stack>
-    );
 
     return (
         <ContentBox header="Skills">
             <Grid container spacing={2}>
                 {Object.entries(skills).map(
                     ([key, skills]) =>
-                        showSkill(key as UmaSkillKey) && (
+                        shouldShowSkill(key as UmaSkillKey) && (
                             <Grid
                                 key={key}
                                 size={
@@ -86,30 +46,108 @@ export default function CharacterSkills({
                                         : { xs: 12, sm: 6, md: 4 }
                                 }
                             >
-                                <Stack spacing={1}>
-                                    <Text weight="highlight">
-                                        {`${formatTitle(key)} Skills`}
-                                        {server === "NA" &&
-                                            key === "evo" &&
-                                            " (JP server only)"}
-                                    </Text>
-                                    {key !== "evo"
-                                        ? renderSkill(
-                                              key as UmaSkillKey,
-                                              skills as number[]
-                                          )
-                                        : renderEvoSkill(
-                                              skills as UmaCharacterEvoSkill[]
-                                          )}
-                                </Stack>
+                                <SkillContent
+                                    skillKey={key as UmaSkillKey}
+                                    skills={skills}
+                                />
                             </Grid>
-                        )
+                        ),
                 )}
             </Grid>
         </ContentBox>
     );
 }
 
+function SkillContent({
+    skillKey,
+    skills,
+}: {
+    skillKey: UmaSkillKey;
+    skills: number[] | UmaCharacterEvoSkill[];
+}) {
+    const server = useServerStore((state) => state.uma);
+
+    const getEvoSkills = (evos: UmaCharacterEvoSkill[]) => {
+        if (server === "Asia") return evos;
+
+        return evos.filter((skill) => skill.global);
+    };
+
+    const skillList =
+        skillKey === "evo"
+            ? getEvoSkills(skills as UmaCharacterEvoSkill[])
+            : skills;
+
+    return (
+        <Stack spacing={1}>
+            {skillList.length > 0 && (
+                <Text weight="highlight">{formatTitle(skillKey)}</Text>
+            )}
+            {skillKey !== "evo" ? (
+                <Skill
+                    skillKey={skillKey as UmaSkillKey}
+                    skills={skillList as number[]}
+                />
+            ) : (
+                <EvoSkill skills={skillList as UmaCharacterEvoSkill[]} />
+            )}
+        </Stack>
+    );
+}
+
+function Skill({
+    skillKey,
+    skills,
+}: {
+    skillKey: UmaSkillKey;
+    skills: number[];
+}) {
+    return (
+        <Grid container spacing={2}>
+            {skills.map((skill, index) => (
+                <Grid key={index} size={12}>
+                    <SkillInfo skillID={skill} expand={skillKey === "unique"} />
+                </Grid>
+            ))}
+        </Grid>
+    );
+}
+
+function EvoSkill({ skills }: { skills: UmaCharacterEvoSkill[] }) {
+    const theme = useTheme();
+
+    return (
+        <Stack spacing={3}>
+            {skills.map((skill) => (
+                <Card
+                    key={skill.new}
+                    sx={{
+                        backgroundColor: theme.background(2),
+                        borderRadius: "8px",
+                    }}
+                >
+                    <Stack divider={<Divider />}>
+                        <Stack spacing={1} sx={{ px: 1, pt: 1, pb: 2 }}>
+                            <Grid
+                                container
+                                columnSpacing={2}
+                                sx={{ alignItems: "center" }}
+                            >
+                                <Grid size={{ xs: 10, sm: 4 }}>
+                                    <SkillInfo skillID={skill.old} />
+                                </Grid>
+                                <Grid size="auto">{<Text>❯❯❯</Text>}</Grid>
+                            </Grid>
+                            <SkillInfo skillID={skill.new} expand />
+                        </Stack>
+                        <SkillEvoConditions conditions={skill.conditions} />
+                    </Stack>
+                </Card>
+            ))}
+        </Stack>
+    );
+}
+
 function formatTitle(key: string) {
-    return key === "evo" ? "Evolved" : toTitleCase(key);
+    return `${key === "evo" ? "Evolved" : toTitleCase(key)} Skills`;
 }

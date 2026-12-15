@@ -41,7 +41,7 @@ export default function EventRewards(props: {
 
 function getRewards(rewards: EventRewards[]) {
     if (!rewards) {
-        return [[{ tag: "nothing" }]];
+        return [[{ tag: "no" }]];
     }
     const res: EventRewards[][] = [];
     const tags = rewards.map((reward) => reward.tag);

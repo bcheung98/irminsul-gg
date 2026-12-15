@@ -288,7 +288,7 @@ function filterUmaSkills(
     items: UmaSkill[],
     pathname?: string,
 ) {
-    if (pathname?.startsWith("uma")) {
+    if (pathname?.startsWith("/uma")) {
         if (hideUnreleasedContent) {
             items = items.filter((item) => item.global);
         }

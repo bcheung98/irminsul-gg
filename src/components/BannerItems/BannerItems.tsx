@@ -24,8 +24,8 @@ import { getContrastText } from "@/utils/getContrastText";
 import { createBannerData } from "@/helpers/banners";
 
 // Type imports
-import { BannerItemsProps } from "@/components/BannerArchive";
-import { BannerOption } from "@/types/banner";
+import type { BannerItemsProps } from "@/components/BannerArchive";
+import type { BannerOption } from "@/types/banner";
 
 const BannerItems = memo(function BannerItems({
     banner,
@@ -45,10 +45,15 @@ const BannerItems = memo(function BannerItems({
     const [isPending, startTransition] = useTransition();
     const [bannerData, setBannerData] = useState<BannerOption[]>([]);
 
+    const rateUps =
+        gameTag === "uma" && server === "Asia"
+            ? banner.rateUpsJP || banner.rateUps
+            : banner.rateUps;
+
     useEffect(() => {
         startTransition(() => {
             setBannerData(
-                banner.rateUps
+                rateUps
                     .map((item) =>
                         createBannerData({
                             id: typeof item === "number" ? item : undefined,

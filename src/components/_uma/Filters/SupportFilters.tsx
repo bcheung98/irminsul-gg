@@ -11,13 +11,14 @@ import type { UmaRarity, UmaSpecialty } from "@/types/uma";
 export interface UmaSupportFilterState extends Filters {
     specialty: UmaSpecialty[];
     rarity: UmaRarity[];
+    supportEffect: string[];
 }
 
 export default function SupportFilters() {
     const game = "uma";
     const key = "uma/supports";
 
-    const { specialty, rarity } = useFilterGroups(game, {
+    const { specialty, rarity, supportEffect } = useFilterGroups(game, {
         key,
     });
 
@@ -25,7 +26,7 @@ export default function SupportFilters() {
         <FilterRoot
             initialState={umaSupportFilters}
             filterKey={key}
-            filters={[specialty, rarity]}
+            filters={[specialty, rarity, supportEffect]}
         />
     );
 }

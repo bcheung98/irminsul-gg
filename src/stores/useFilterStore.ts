@@ -169,6 +169,7 @@ export const umaCharacterFilters: UmaCharacterFilterState = {
 export const umaSupportFilters: UmaSupportFilterState = {
     specialty: [],
     rarity: [],
+    supportEffect: [],
 };
 
 export const umaSkillFilters: UmaSkillFilterState = {

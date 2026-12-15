@@ -1,3 +1,5 @@
+import { matchSorter } from "match-sorter";
+
 // Component imports
 import TextLabel from "@/components/TextLabel";
 import SearchBar from "@/components/SearchBar";
@@ -16,10 +18,11 @@ import Autocomplete from "@mui/material/Autocomplete";
 // Helper imports
 import { sortBy } from "@/utils";
 import { useUmaContext } from "@/context";
-import { matchSorter } from "match-sorter";
+import { getRelatedSkills } from "@/helpers/uma/skills";
 
 // Type imports
-import { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaSkillOption } from "@/types/uma/calculator";
+import type { UmaCharacterEvoSkill } from "@/types/uma/character";
 
 export default function RatingCalculatorSkillSelector({
     character,
@@ -27,16 +30,20 @@ export default function RatingCalculatorSkillSelector({
     values,
     placeholder = "Add Skill",
     handleChange,
+    evoSkills,
 }: {
     character: number | null;
     options: UmaSkillOption[];
     values: UmaSkillOption[];
     placeholder?: string;
     handleChange: (newValue: UmaSkillOption[] | null) => void;
+    evoSkills: UmaCharacterEvoSkill[];
 }) {
     const theme = useTheme();
 
     const { skills } = useUmaContext();
+
+    const skillLookup = new Map(skills.map((skill) => [skill.id, skill]));
 
     const SkillListbox = createVirtualizedListbox<UmaSkillOption>({
         desktopRowHeight: 36,
@@ -48,10 +55,19 @@ export default function RatingCalculatorSkillSelector({
 
     const getOptionDisabled = (option: UmaSkillOption) => {
         const skill = skills.find((skill) => skill.id === option.id);
-        // Prevent picking current selected character's Unique Skill
-        if (character && skill && skill.unique) {
-            if (skill.unique === character) return true;
+        if (character && skill) {
+            // Prevent picking current selected character's Unique Skill
+            if (skill.unique) {
+                if (skill.unique === character) return true;
+            }
+
+            // Prevent picking evolution skills of other characters
+            if (option.rarity === 6) {
+                if (!evoSkills.map((evo) => evo.new).includes(option.id))
+                    return true;
+            }
         }
+
         return values.includes(option);
     };
 
@@ -88,6 +104,7 @@ export default function RatingCalculatorSkillSelector({
             onHighlightChange={handleHighlightChange}
             onChange={(event, newValues, reason) => {
                 let nextValues = newValues;
+
                 // Prevent clearing input when pressing Backspace/Delete
                 if (
                     event.type === "keydown" &&
@@ -97,15 +114,18 @@ export default function RatingCalculatorSkillSelector({
                 ) {
                     return;
                 }
+
                 // If another version of an already added skill is selected,
                 // replace that skill with the newer version instead
                 const option = nextValues.at(-1);
                 if (option) {
-                    const skill = skills.find(
-                        (skill) => skill.id === option.id,
+                    const relatedSkills = getRelatedSkills(
+                        option.id,
+                        skillLookup,
                     );
-                    if (skill && skill.versions) {
-                        skill.versions.forEach((id) => {
+
+                    if (relatedSkills) {
+                        relatedSkills.forEach((id) => {
                             const index = values.findIndex(
                                 (item) => item.id === id,
                             );

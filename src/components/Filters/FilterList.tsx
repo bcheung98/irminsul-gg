@@ -1,5 +1,5 @@
 // Component imports
-import FilterButtons from "./FilterButtons";
+import FilterButtonsComponent from "./FilterButtons";
 
 // MUI imports
 import Stack from "@mui/material/Stack";
@@ -11,7 +11,7 @@ export default function FilterList({ filterKey, filters }: FilterListProps) {
     return (
         <Stack spacing={1}>
             {filters.map((filter) => (
-                <FilterButtons
+                <FilterButtonsComponent
                     key={filter.tag}
                     filterKey={filterKey}
                     filter={filter}

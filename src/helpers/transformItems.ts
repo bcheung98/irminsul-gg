@@ -1,8 +1,10 @@
+import { parseFilterValue } from "@/components/Filters";
 import { gameSorters } from "@/helpers/sort";
 import type { SortParams } from "./_sort";
 import type { Game, Item } from "@/types";
 import type { Filters } from "@/types/filters";
 import type { EndfieldGearAttributes } from "@/types/endfield/gear";
+import type { SupportEffect, UniqueEffect } from "@/types/uma/support";
 
 /**
  * Filters, searches, and sorts a collection of items using the provided
@@ -78,6 +80,32 @@ function materialFilter(key: string): FilterHandler {
 const tagFilter: FilterHandler = (item, values) =>
     matchValues(values, item.tags);
 
+function matchQuantizedValues(
+    selected: FilterValues,
+    values: Record<string, number>,
+): boolean {
+    return selected.every((value) => {
+        const { value: key, compare, quantity } = parseFilterValue(value);
+
+        if (!Object.hasOwn(values, key)) return false;
+        if (compare === "__") return true;
+        if (quantity === undefined) return false;
+
+        const actual = values[key];
+
+        switch (compare) {
+            case "==":
+                return actual === quantity;
+            case "<=":
+                return actual <= quantity;
+            case ">=":
+                return actual >= quantity;
+            default:
+                return false;
+        }
+    });
+}
+
 function getAptitudes(item: Item): Set<string> {
     return new Set(
         Object.values(item.aptitude).flatMap((aptitude) =>
@@ -150,6 +178,21 @@ const filterHandlers: Record<string, FilterHandler> = {
     // Misc
     nation: (item, values) =>
         values.includes(item.world || item.nation || item.faction),
+    supportEffect: (item, values) => {
+        const merged: Record<string, number> = {};
+
+        for (const effect of item.supportEffects) {
+            const key = effect.effect;
+            merged[key] = (merged[key] ?? 0) + (effect.values.at(-1) ?? 0);
+        }
+
+        for (const effect of item.perks.effects) {
+            const key = effect.effect;
+            merged[key] = (merged[key] ?? 0) + effect.value;
+        }
+
+        return matchQuantizedValues(values, merged);
+    },
 };
 
 interface LocalizedName {

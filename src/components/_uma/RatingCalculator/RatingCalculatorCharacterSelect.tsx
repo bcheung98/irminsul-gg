@@ -18,9 +18,7 @@ import { useTEHelperData } from "../TEHelper/TEHelper.utils";
 export default function RatingCalculatorCharacterSelect() {
     const { characters } = useTEHelperData();
     const { character, addCharacter, addAptitude } = useRatingCalculatorStore();
-    const [currentCharacter, setCurrentCharacter] = useState<number | null>(
-        character,
-    );
+    const [currentCharacter, setCurrentCharacter] = useState<number>(character);
 
     const [searchOpen, setSearchOpen] = useState(false);
     const handleSearchOpen = () => {
@@ -30,7 +28,7 @@ export default function RatingCalculatorCharacterSelect() {
         setSearchOpen(false);
     };
 
-    const handleSelect = (id: number | null) => {
+    const handleSelect = (id: number) => {
         setCurrentCharacter(id);
         addCharacter(id);
         const char = characters.find((c) => c.id === id);

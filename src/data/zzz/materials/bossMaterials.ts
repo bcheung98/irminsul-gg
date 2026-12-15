@@ -143,4 +143,13 @@ export const bossMaterials = [
         source: "Conqueror",
         release: { version: "3.2" },
     },
+    {
+        id: 110517,
+        category: "boss",
+        name: "Tattered Dreamveil",
+        tag: "Tattered Dreamveil",
+        rarity: 4,
+        source: "Truvias",
+        release: { version: "3.4" },
+    },
 ];

@@ -29,7 +29,7 @@ import type { ContentDialogProps } from "@/components/ContentDialog";
 
 interface RatingCalculatorSelectorPopupProps extends ContentDialogProps {
     handleClose: () => void;
-    addCharacter: (char: number | null) => void;
+    addCharacter: (char: number) => void;
 }
 
 export default function RatingCalculatorSelectorPopup({

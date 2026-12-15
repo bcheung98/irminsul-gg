@@ -18,7 +18,7 @@ import Grid from "@mui/material/Grid";
 
 // Helper imports
 import { UmaContext } from "@/context";
-import { useStore, useServerStore } from "@/stores";
+import { useServerStore } from "@/stores";
 import { urls } from "@/api";
 
 // Type imports
@@ -30,16 +30,19 @@ import type {
 } from "@/types/uma/character";
 import type { EventList } from "@/types/uma/event";
 import type { UmaSkill } from "@/types/uma/skill";
+import type { UmaCharacterEvoSkills } from "@/types/uma/character";
 
 export default function CharacterPage({
     character,
     profile,
     skills,
+    evolutions,
     events,
 }: {
     character: UmaCharacter;
     profile: UmaCharacterProfile;
     skills: UmaSkill[];
+    evolutions: UmaCharacterEvoSkills[];
     events: Partial<EventList>;
 }) {
     const profiles: UmaCharacterProfile[] = useSWR(
@@ -50,7 +53,7 @@ export default function CharacterPage({
     const theme = useTheme();
     const matches = useMediaQuery(theme.breakpoints.up("md"));
 
-    const server = useStore(useServerStore, (state) => state.uma);
+    const server = useServerStore((state) => state.uma);
 
     const attributes: AttributeData = {
         ...character,
@@ -66,14 +69,20 @@ export default function CharacterPage({
     let awakeningSkills = character.skills.awakening;
     if (server === "Asia" && character.skills.awakeningJP)
         awakeningSkills = character.skills.awakeningJP;
+
     let eventSkills = character.skills.event;
     if (server === "Asia" && character.skills.eventJP)
         eventSkills = character.skills.eventJP;
+
+    const evoSkills = getEvoSkills(evolutions, skills, character.id);
+
     const charSkills: UmaCharacterSkills = {
         ...character.skills,
         awakening: awakeningSkills,
         event: eventSkills,
+        evo: evoSkills,
     };
+
     delete charSkills.awakeningJP;
     delete charSkills.eventJP;
 
@@ -112,7 +121,7 @@ export default function CharacterPage({
     if (!profiles) return <Loader />;
 
     return (
-        <UmaContext value={{ skills, events, profiles }}>
+        <UmaContext value={{ skills, events, profiles, evolutions }}>
             <InfoPageRoot
                 header={header}
                 leftColumn={leftColumn.length > 0 && leftColumn}
@@ -126,4 +135,27 @@ export default function CharacterPage({
             </InfoPageRoot>
         </UmaContext>
     );
+}
+
+function getEvoSkills(
+    e: UmaCharacterEvoSkills[],
+    skills: UmaSkill[],
+    charID: number,
+) {
+    const evolutions = e.find((evo) => evo.id === charID)?.evolutions || [];
+
+    return evolutions.map((evo) => {
+        let isGlobal = false;
+
+        const skill = skills.find((s) => s.id === evo.new);
+
+        if (skill) {
+            isGlobal = skill.global;
+        }
+
+        return {
+            ...evo,
+            global: isGlobal,
+        };
+    });
 }

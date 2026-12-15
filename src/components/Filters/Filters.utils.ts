@@ -1,7 +1,11 @@
 import { useMemo } from "react";
 
 import type { Game, GameData } from "@/types";
-import type { FilterGroups, FilterGroupsProps } from "@/types/filters";
+import type {
+    FilterButtons,
+    FilterGroups,
+    FilterGroupsProps,
+} from "@/types/filters";
 import { useStore, useSettingsStore } from "@/stores";
 import { endfieldFilters } from "@/components/_endfield/Filters";
 import { genshinFilters } from "@/components/_genshin/Filters";
@@ -10,6 +14,7 @@ import { umaFilters } from "@/components/_uma/Filters";
 import { wuwaFilters } from "@/components/_wuwa/Filters";
 import { zzzFilters } from "@/components/_zzz/Filters";
 import { nteFilters } from "@/components/_nte/Filters";
+import { Comparator } from "./Filters.types";
 
 type FilterGroupsFactory = (props: FilterGroupsProps) => FilterGroups;
 
@@ -46,4 +51,39 @@ export function useFilterGroups(
             }),
         [game, key, hideUnreleasedContent],
     );
+}
+
+type FilterValue = string | number;
+
+export function getFilterValue(value: FilterValue): string {
+    return value.toString().split("|")[0];
+}
+
+export function parseFilterValue(value: FilterValue): {
+    value: string;
+    compare: Comparator;
+    quantity?: number;
+} {
+    const [id, modifier] = value.toString().split("|");
+
+    if (!modifier) {
+        return {
+            value: id,
+            compare: "__",
+        };
+    }
+
+    return {
+        value: id,
+        compare: modifier.slice(0, 2) as Comparator,
+        quantity: Number(modifier.slice(2)),
+    };
+}
+
+export function serializeFilterValue(
+    value: FilterValue,
+    compare: Comparator,
+    quantity: number,
+): FilterValue {
+    return compare === "__" ? value : `${value}|${compare}${quantity}`;
 }

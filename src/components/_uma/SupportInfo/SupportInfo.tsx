@@ -3,6 +3,7 @@ import ContentBox from "@/components/ContentBox";
 import FlexBox from "@/components/FlexBox";
 import Text from "@/components/Text";
 import InfoChip from "@/components/InfoChip";
+import Tooltip from "@/components/Tooltip";
 import UmaAttributes from "../UmaAttributes";
 
 // MUI imports
@@ -11,9 +12,12 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
 
+// Helper imports
+import { formatSupportEffectValue } from "../SupportEffects/SupportEffects.utils";
+
 // Type imports
-import { SupportPerks } from "@/types/uma/support";
-import { AttributeData } from "@/types";
+import type { AttributeData } from "@/types";
+import type { SupportPerks } from "@/types/uma/support";
 
 interface SupportInfoProps {
     perks: SupportPerks;
@@ -59,11 +63,44 @@ export default function SupportInfo({
                         sx={{
                             p: 1,
                             backgroundColor: theme.background(0),
+                            display: "flex",
                         }}
                     >
-                        <Text variant="body2" weight="highlight">
-                            {uniqueEffects}
-                        </Text>
+                        <Tooltip
+                            title={
+                                <Card
+                                    sx={{
+                                        p: 0.5,
+                                        backgroundColor: theme.background(2),
+                                    }}
+                                >
+                                    {perks.effects.map((effect) => (
+                                        <Text
+                                            key={effect.effect}
+                                            variant="subtitle2"
+                                            weight="highlight"
+                                        >
+                                            {`${effect.effect}: ${formatSupportEffectValue(effect.effect, effect.value)}`}
+                                        </Text>
+                                    ))}
+                                </Card>
+                            }
+                            arrow
+                        >
+                            <Text
+                                variant="body2"
+                                weight="highlight"
+                                sx={{
+                                    cursor: "default",
+                                    textDecoration: {
+                                        xs: "none",
+                                        md: "underline dotted",
+                                    },
+                                }}
+                            >
+                                {uniqueEffects}
+                            </Text>
+                        </Tooltip>
                     </Card>
                 </Stack>
             )}

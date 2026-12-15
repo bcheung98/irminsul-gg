@@ -50,4 +50,6 @@ export const factions = [
     "Covenant of Dayat",
     "Airspace Patrol Department",
     "Flint Workshop",
+    "Roscaelifer",
+    "Unknown Realm",
 ] as const;
