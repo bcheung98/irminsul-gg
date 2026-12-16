@@ -309,6 +309,10 @@ export default function SkillDescription({
                 `<span class="icon protection"></span>`,
             )
             .replaceAll(
+                `Icon_PhysicalAmp`,
+                `<span class="icon physicalAmp"></span>`,
+            )
+            .replaceAll(
                 `Icon_ElectricAmp`,
                 `<span class="icon electricAmp"></span>`,
             )
@@ -381,6 +385,8 @@ function getEndfieldIcon(icon: string) {
             return "Cryo_Infliction";
         case "natureInfliction":
             return "Nature_Infliction";
+        case "physicalAmp":
+            return "Physical_Amp";
         case "electricAmp":
             return "Electric_Amp";
         case "heatAmp":

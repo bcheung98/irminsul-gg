@@ -152,6 +152,12 @@ export const skillKeywords: SkillKeyword[] = [
             "Amped targets deal more DMG of the Element it is Amped for. The number represents the degree of increase. Effects of the same type can stack.",
     },
     {
+        tag: "physical amp",
+        name: "Physical Amp",
+        description:
+            'Physical Amped targets temporarily deal more <span class="text-physical">Physical DMG</span>. The number represents the degree of increase. Effects of the same type can stack.',
+    },
+    {
         tag: "cryo amp",
         name: "Cryo Amp",
         description:
