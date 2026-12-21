@@ -2,6 +2,11 @@ import { VersionInfo } from "@/types/version";
 
 export const wuwaVersions: VersionInfo[] = [
     {
+        version: "4.0",
+        name: "Homebound, Into Twilight, Scars and All",
+        releaseDate: "2026-12-22 11:00:00 UTC+8",
+    },
+    {
         version: "3.8",
         name: "Lilies in a Dying Dream",
         releaseDate: "2026-11-12 11:00:00 UTC+8",

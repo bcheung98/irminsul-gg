@@ -245,9 +245,16 @@ export const combatRoles = [
     },
     {
         name: "Unison",
-        description: "Triggers Unison-related effects for specific Resonators in the team",
+        description:
+            "Triggers Unison-related effects for specific Resonators in the team",
         color: "#ff7777",
         icon: "wuwa/icons/tags/I8",
+    },
+    {
+        name: "Tune Concord Response",
+        description: "Deals Tune Concord DMG to targets that ignores their DEF",
+        color: "#ff7777",
+        icon: "wuwa/icons/tags/I11",
     },
 ];
 

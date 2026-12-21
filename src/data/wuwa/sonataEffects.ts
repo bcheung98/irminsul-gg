@@ -439,4 +439,28 @@ export const sonataEffects: SonataEffect[] = [
             version: "3.7",
         },
     },
+    {
+        id: 39,
+        name: "Thorns of Ambition",
+        displayName: "Thorns of Ambition",
+        setEffect: {
+            "2": '<span class="text-fusion">Fusion DMG</span> +10%.',
+            "5": 'The Resonator gains Truce for 10s when they heal themselves. Inflicting <span class="text-highlight">Tune Concord - Shifting</span> on an enemy grants the Resonator Compulsion for 10s. When the Resonator has both Truce and Compulsion, casting Outro Skill removes both Truce and Compulsion and increases the ATK of the incoming Resonator switched in with an Intro Skill by 40% for 15s or until they are switched out.',
+        },
+        release: {
+            version: "4.0",
+        },
+    },
+    {
+        id: 40,
+        name: "Vow for Tomorrow",
+        displayName: "Vow for Tomorrow",
+        setEffect: {
+            "2": "Healing Bonus +10%.",
+            "5": "When the Resonator heals Resonators in the team, they gain Dusk for 3s. Each time they deduct their HP, they gain Dawn for 3s. When they have both Dusk and Dawn, both are removed, and all the nearby Resonators in the team gain 0.01% All-Attribute DMG Bonus for every 0.1% Energy Regen the Resonator has, up to 25%. This effect lasts for 30s.",
+        },
+        release: {
+            version: "4.0",
+        },
+    },
 ];

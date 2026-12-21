@@ -98,4 +98,13 @@ export const weeklyBossMaterials = [
         source: "Suhsin the Inevitable",
         release: { version: "3.7" },
     },
+    {
+        id: 41400384,
+        category: "boss",
+        name: "To Tomorrow",
+        tag: "To Tomorrow",
+        rarity: 4,
+        source: "Satoris",
+        release: { version: "4.0" },
+    },
 ];
