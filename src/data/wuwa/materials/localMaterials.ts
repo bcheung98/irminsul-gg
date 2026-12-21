@@ -295,4 +295,28 @@ export const localMaterials = [
         rarity: 1,
         release: { version: "3.8" },
     },
+    {
+        id: 42601660,
+        category: "local",
+        name: '"Blood and Marrow"',
+        tag: "Blood and Marrow",
+        rarity: 1,
+        release: { version: "4.0" },
+    },
+    {
+        id: 42601670,
+        category: "local",
+        name: '"Lucky Gold"',
+        tag: "Lucky Gold",
+        rarity: 1,
+        release: { version: "4.0" },
+    },
+    {
+        id: 42601680,
+        category: "local",
+        name: "Inverse Crystal",
+        tag: "Inverse Crystal",
+        rarity: 1,
+        release: { version: "4.0" },
+    },
 ];

@@ -214,4 +214,22 @@ export const bossMaterials = [
         source: "Calamity Effigy",
         release: { version: "3.6" },
     },
+    {
+        id: 41400364,
+        category: "boss",
+        name: "Cagebreaker's Slough",
+        tag: "Cagebreaker's Slough",
+        rarity: 4,
+        source: "Ceto",
+        release: { version: "4.0" },
+    },
+    {
+        id: 41400374,
+        category: "boss",
+        name: "Silent Iron Heart",
+        tag: "Silent Iron Heart",
+        rarity: 4,
+        source: "Polemos",
+        release: { version: "4.0" },
+    },
 ];
