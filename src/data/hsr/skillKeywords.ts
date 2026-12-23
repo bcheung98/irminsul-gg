@@ -227,4 +227,10 @@ export const skillKeywords: SkillKeyword[] = [
         description:
             "Elation Debt will claim part of Max HP. Any current HP within the claimed portion is lost immediately.",
     },
+    {
+        tag: "zoned in on zero",
+        name: "Zoned In on Zero",
+        description:
+            'A special joint effect launched by Ellen and Astra Yao. Only triggers when both are on the same battlefield and able to take action.<br />When attacks triggered by "Zoned In on Zero" select a primary target, enemy targets in the "Bite Mark" state are prioritized.<br />Basic ATKs triggered by "Zoned In on Zero" do not recover Skill Points, and "Ice Sea Diving" triggered by "Zoned In on Zero" does not consume "Shark\'s Gotta Bite."',
+    },
 ];

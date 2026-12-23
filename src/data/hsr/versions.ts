@@ -2,6 +2,11 @@ import { VersionInfo } from "@/types/version";
 
 export const hsrVersions: VersionInfo[] = [
     {
+        version: "4.8",
+        name: "Traveler from the Film Reel",
+        releaseDate: "2026-12-23 11:00:00 UTC+8",
+    },
+    {
         version: "4.7",
         name: "Now, Lay Laughter to All Stars",
         releaseDate: "2026-11-11 10:00:00 UTC+8",
