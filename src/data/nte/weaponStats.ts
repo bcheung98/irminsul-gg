@@ -179,6 +179,7 @@ export const subStats: Record<NTEWeaponBaseATK, NTEWeaponSubStatInfo> = {
             "48%",
             "48%",
         ],
+        HP: ["12%", "15%", "18%", "21%", "24%", "27%", "30%", "30%"],
     },
     "43": {
         "CRIT Rate": [

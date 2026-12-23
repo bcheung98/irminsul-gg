@@ -71,4 +71,13 @@ export const weeklyBossMaterials = [
         source: "Amber Broodmother",
         release: { version: "1.5" },
     },
+    {
+        id: "weeklycloneboss_a05_01",
+        category: "weekly",
+        name: "Smoldering Branch",
+        tag: "Smoldering Branch",
+        rarity: 5,
+        source: "Inquisitor",
+        release: { version: "1.1" },
+    },
 ];
