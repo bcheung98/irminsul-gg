@@ -14,6 +14,7 @@ import Card from "@mui/material/Card";
 // Helper imports
 import { useServerStore } from "@/stores";
 import { toTitleCase } from "@/utils";
+import DateObject from "@/helpers/dates";
 
 // Type imports
 import type {
@@ -21,11 +22,14 @@ import type {
     UmaCharacterSkills,
     UmaSkillKey,
 } from "@/types/uma/character";
+import type { UmaVersion } from "@/types/version";
 
 export default function CharacterSkills({
     skills,
+    release,
 }: {
     skills: UmaCharacterSkills;
+    release: UmaVersion;
 }) {
     const shouldShowSkill = (key: UmaSkillKey) => {
         if (skills[key]?.length === 0) return false;
@@ -49,6 +53,7 @@ export default function CharacterSkills({
                                 <SkillContent
                                     skillKey={key as UmaSkillKey}
                                     skills={skills}
+                                    release={release}
                                 />
                             </Grid>
                         ),
@@ -61,14 +66,18 @@ export default function CharacterSkills({
 function SkillContent({
     skillKey,
     skills,
+    release,
 }: {
     skillKey: UmaSkillKey;
     skills: number[] | UmaCharacterEvoSkill[];
+    release: UmaVersion;
 }) {
     const server = useServerStore((state) => state.uma);
 
     const getEvoSkills = (evos: UmaCharacterEvoSkill[]) => {
-        if (server === "Asia") return evos;
+        const globalReleaseDate = new DateObject(release.global, server, "uma");
+
+        if (server === "Asia" || globalReleaseDate.checkDate === 1) return evos;
 
         return evos.filter((skill) => skill.global);
     };

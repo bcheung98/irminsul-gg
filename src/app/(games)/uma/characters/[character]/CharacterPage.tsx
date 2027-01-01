@@ -106,7 +106,9 @@ export default function CharacterPage({
         />
     );
 
-    const Skills = <CharacterSkills skills={charSkills} />;
+    const Skills = (
+        <CharacterSkills skills={charSkills} release={character.release} />
+    );
 
     const Events = <CharacterEvents character={character} />;
 

@@ -38,11 +38,11 @@ export default function SkillAttributes({
 
     const { skills, evolutions } = useUmaContext();
     let skillVersions = skill.versions || [];
-    if (server === "NA") {
-        skillVersions = skillVersions.filter(
-            (v) => skills.find((skill) => skill.id === v)?.global,
-        );
-    }
+    // if (server === "NA") {
+    //     skillVersions = skillVersions.filter(
+    //         (v) => skills.find((skill) => skill.id === v)?.global,
+    //     );
+    // }
 
     const isEvoSkill = skill.rarity === 6;
 
