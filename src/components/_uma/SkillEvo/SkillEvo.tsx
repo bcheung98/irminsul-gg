@@ -43,6 +43,8 @@ export default function SkillEvo({
 
     const evoSkills = getEvoSkillData(evolutions, skills, server);
 
+    if (evoSkills.length === 0) return <></>;
+
     return (
         <Stack spacing={1}>
             <Text weight="highlight">Evolutions:</Text>
@@ -50,7 +52,7 @@ export default function SkillEvo({
                 {evoSkills.map((evo, index) => (
                     <Box key={index}>
                         {evo.cardID && (
-                            <ItemImage
+                            <SkillEvoRow
                                 server={server}
                                 characters={characters}
                                 charID={evo.cardID}
@@ -65,7 +67,7 @@ export default function SkillEvo({
     );
 }
 
-function ItemImage({
+function SkillEvoRow({
     server,
     characters,
     charID,
@@ -84,7 +86,7 @@ function ItemImage({
 
     const { name, outfit, url, release } = character;
 
-    if (server === "NA" && !release.global) return <></>;
+    if (evos.length === 0 || (server === "NA" && !release.global)) return <></>;
 
     return (
         <Stack spacing={1}>
@@ -115,16 +117,20 @@ function getEvoSkillData(
 ) {
     if (server === "Asia") return evolutions;
 
-    return evolutions.map((evo) => {
-        return {
-            ...evo,
-            evos: evo.evos
-                .map((skillID) => skills.find((skill) => skill.id === skillID))
-                .map((skill) => {
-                    if (!skill) return false;
-                    return skill.global && skill.id;
-                })
-                .filter(Boolean) as number[],
-        };
-    });
+    return evolutions
+        .map((evo) => {
+            return {
+                ...evo,
+                evos: evo.evos
+                    .map((skillID) =>
+                        skills.find((skill) => skill.id === skillID),
+                    )
+                    .map((skill) => {
+                        if (!skill) return false;
+                        return skill.global && skill.id;
+                    })
+                    .filter(Boolean) as number[],
+            };
+        })
+        .filter((evo) => evo.evos.length > 0);
 }
